@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS Preparation LMS — Writing &amp; Speaking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- AUTH VIEW -->
+  <div id="auth-screen" class="auth-screen hidden">
+    <div class="auth-shell">
+      <div class="auth-hero">
+        <div class="brand-pill">
+          <span class="brand-ielts">IELTS</span>
+          <span class="brand-sub">PREPARATION LMS</span>
+        </div>
+        <h1>Master IELTS Writing &amp; Speaking with Structured, Examiner-Grade Feedback.</h1>
+        <p class="auth-hero-desc">
+          Pelajari modul lengkap secara bertahap per bab, berlatih dengan 10 soal autentik ber-timer, dan dapatkan evaluasi AI berbasis <strong>IELTS Writing Band Descriptors (May 2023)</strong>.
+        </p>
+        <div class="auth-features">
+          <div class="auth-feat-item">
+            <span class="feat-dot red"></span>
+            <div>
+              <strong>Sequential Chapter Mastery</strong>
+              <p>6 bab Writing terstruktur — selesaikan setiap bab sebelum lanjut ke bab berikutnya.</p>
+            </div>
+          </div>
+          <div class="auth-feat-item">
+            <span class="feat-dot teal"></span>
+            <div>
+              <strong>AI Examiner Feedback (4 Key Features)</strong>
+              <p>Penilaian Band 1–9 lengkap dengan <em>Positive</em> &amp; <em>Negative Features</em> untuk TA/TR, CC, LR, dan GRA.</p>
+            </div>
+          </div>
+          <div class="auth-feat-item">
+            <span class="feat-dot purple"></span>
+            <div>
+              <strong>Personal Progress &amp; Score Analytics</strong>
+              <p>Simpan progres belajar, grafik perkembangan band, dan rekap latihan per akun.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" data-auth-tab="login">Masuk (Login)</button>
+          <button type="button" class="auth-tab" data-auth-tab="register">Daftar Akun Baru</button>
+        </div>
+
+        <form id="login-form" class="auth-form">
+          <div class="form-group">
+            <label for="login-username">Username</label>
+            <input id="login-username" type="text" placeholder="contoh: rio.tri" required autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input id="login-password" type="password" placeholder="Masukkan password Anda" required autocomplete="current-password" />
+          </div>
+          <div id="login-error" class="form-error hidden"></div>
+          <button type="submit" class="btn btn-primary btn-full">Masuk ke LMS</button>
+        </form>
+
+        <form id="register-form" class="auth-form hidden">
+          <div class="form-group">
+            <label for="reg-fullname">Nama Lengkap</label>
+            <input id="reg-fullname" type="text" placeholder="Nama lengkap peserta" required />
+          </div>
+          <div class="form-group">
+            <label for="reg-username">Username</label>
+            <input id="reg-username" type="text" placeholder="Minimal 3 karakter (huruf/angka)" required autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <label for="reg-target">Target Band Score</label>
+            <select id="reg-target">
+              <option value="6.0">Band 6.0 — Competent User</option>
+              <option value="6.5">Band 6.5 — Competent–Good</option>
+              <option value="7.0">Band 7.0 — Good User</option>
+              <option value="7.5" selected>Band 7.5 — Very Good Target</option>
+              <option value="8.0">Band 8.0 — Very Good User</option>
+              <option value="8.5">Band 8.5 — Expert Target</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="reg-password">Password</label>
+            <input id="reg-password" type="password" placeholder="Minimal 4 karakter" required autocomplete="new-password" />
+          </div>
+          <div id="reg-error" class="form-error hidden"></div>
+          <button type="submit" class="btn btn-primary btn-full">Buat Akun &amp; Mulai Belajar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN LMS APP SHELL -->
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-inline">
+          <span class="brand-ielts-sm">IELTS</span>
+          <span class="brand-name-sm">Prep LMS</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">MENU UTAMA</div>
+        <button class="nav-item active" data-nav="dashboard">
+          <span class="nav-icon">📊</span>
+          <span>Dashboard &amp; Progress</span>
+        </button>
+
+        <div class="nav-section-label">MODUL MATERI</div>
+        <div class="nav-module-group">
+          <button class="nav-item" data-nav="writing-overview">
+            <span class="nav-icon">✍️</span>
+            <span>Writing Module</span>
+            <span id="sidebar-writing-pct" class="nav-badge">0%</span>
+          </button>
+          <div id="sidebar-writing-chapters" class="sidebar-subnav"></div>
+        </div>
+
+        <div class="nav-module-group">
+          <button class="nav-item" data-nav="speaking-overview">
+            <span class="nav-icon">🎙️</span>
+            <span>Speaking Module</span>
+            <span class="nav-badge soon">Soon</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="btn-ai-settings" class="btn-ghost-sm" title="Konfigurasi Gemini API Key (Opsional)">
+          ⚙️ AI Examiner Settings
+        </button>
+        <div class="user-card">
+          <div id="user-avatar" class="user-avatar">U</div>
+          <div class="user-meta">
+            <div id="user-fullname" class="user-fullname">Peserta</div>
+            <div id="user-target-label" class="user-target">Target Band 7.5</div>
+          </div>
+          <button id="btn-logout" class="btn-icon" title="Keluar (Logout)">⎋</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btn-mobile-menu" class="btn-icon mobile-only" aria-label="Menu">☰</button>
+          <div id="topbar-breadcrumb" class="breadcrumb">Dashboard</div>
+        </div>
+        <div class="topbar-right">
+          <span id="ai-mode-pill" class="status-pill">🤖 AI Rubric Examiner Ready</span>
+        </div>
+      </header>
+
+      <div id="view-container" class="view-container"></div>
+    </main>
+  </div>
+
+  <!-- MODAL: SUBMISSION FEEDBACK DETAIL -->
+  <div id="feedback-modal" class="modal-backdrop hidden">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="feedback-modal-title">Detail Feedback Latihan</h3>
+        <button class="btn-icon" id="close-feedback-modal">✕</button>
+      </div>
+      <div id="feedback-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: AI EXAMINER SETTINGS -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>⚙️ AI Examiner Configuration</h3>
+        <button class="btn-icon" id="close-settings-modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted-text">
+          Secara default, LMS ini dilengkapi <strong>Built-in IELTS May 2023 Rubric Examiner</strong> yang langsung menilai 4 kriteria (TA/TR, CC, LR, GRA) beserta <em>Positive</em> &amp; <em>Negative Features</em> tanpa perlu API key.
+        </p>
+        <p class="muted-text" style="margin-top: 8px;">
+          Jika Anda ingin menggunakan <strong>Gemini AI Examiner (gemini-2.5-flash)</strong> secara langsung, masukkan Gemini API Key di bawah ini (disimpan lokal di browser Anda):
+        </p>
+        <div class="form-group" style="margin-top: 14px;">
+          <label for="input-gemini-key">Gemini API Key (Opsional)</label>
+          <input id="input-gemini-key" type="password" placeholder="AIza..." />
+        </div>
+        <div class="modal-actions">
+          <button id="btn-clear-gemini-key" class="btn btn-outline">Hapus Key</button>
+          <button id="btn-save-gemini-key" class="btn btn-primary">Simpan Pengaturan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="js/data/band_descriptors.js"></script>
+  <script src="js/data/writing_module.js"></script>
+  <script src="js/data/speaking_module.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/chapters_renderer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
