@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.pyo
+lms_data.db
+lms_data.db-journal
+.env
+.DS_Store
+Thumbs.db
