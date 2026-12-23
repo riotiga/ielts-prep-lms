@@ -357,7 +357,7 @@
         </div>
       </div>
 
-      <div class="charts-grid">
+      <div class="charts-grid" style="grid-template-columns: 0.85fr 1.65fr;">
         <div class="card">
           <div class="card-title">Progress Modul</div>
           ${window.LMSCharts.renderProgressDonut(totalPct, totalDone, totalCh)}
@@ -367,10 +367,18 @@
           <div class="muted-text" style="font-size:0.78rem; margin-bottom:6px;">Skor Overall Band latihan Writing &amp; Speaking vs Target</div>
           ${window.LMSCharts.renderBandTrendChart(allSubs, state.user.target_band)}
         </div>
+      </div>
+
+      <div class="modules-grid">
         <div class="card">
-          <div class="card-title">Rata-Rata 4 Kriteria IELTS</div>
-          <div class="muted-text" style="font-size:0.78rem; margin-bottom:6px;">TA/TR/FC, CC/LR, LR/GRA, GRA/PR</div>
-          ${window.LMSCharts.renderCriteriaBarsChart(st.criteria_averages)}
+          <div class="card-title">✍️ Rata-Rata 4 Kriteria Writing</div>
+          <div class="muted-text" style="font-size:0.78rem; margin-bottom:6px;">Task Achievement/Response, Coherence &amp; Cohesion, Lexical Resource, Grammar</div>
+          ${window.LMSCharts.renderWritingCriteriaChart(st.writing_criteria_averages || st.criteria_averages)}
+        </div>
+        <div class="card">
+          <div class="card-title">🎙️ Rata-Rata 4 Kriteria Speaking</div>
+          <div class="muted-text" style="font-size:0.78rem; margin-bottom:6px;">Fluency &amp; Coherence, Lexical Resource, Grammar, Pronunciation</div>
+          ${window.LMSCharts.renderSpeakingCriteriaChart(st.speaking_criteria_averages)}
         </div>
       </div>
 

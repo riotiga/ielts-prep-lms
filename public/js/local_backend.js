@@ -508,23 +508,30 @@ ${essayText}
     const allSubs = load(STORE_SUBS, {});
     const subs = (allSubs[user.username] || []).slice().sort((a, b) => b.id - a.id);
 
-    let avgOverall = 0, bestOverall = 0, avgC1 = 0, avgCC = 0, avgLR = 0, avgGRA = 0, uniqueDone = 0;
+    let avgOverall = 0, bestOverall = 0, uniqueDone = 0;
+    const writingAvg = { TA_TR: 0, CC: 0, LR: 0, GRA: 0 };
+    const speakingAvg = { FC: 0, LR: 0, GRA: 0, PR: 0 };
+
     if (subs.length) {
       avgOverall = Math.round((subs.reduce((a, s) => a + s.overall_band, 0) / subs.length) * 100) / 100;
       bestOverall = Math.max(...subs.map((s) => s.overall_band));
+      uniqueDone = new Set(subs.map((s) => s.task_id)).size;
+
       const wSubs = subs.filter((s) => (s.module_id || "writing") === "writing");
       if (wSubs.length) {
-        avgC1 = Math.round((wSubs.reduce((a, s) => a + s.c1_band, 0) / wSubs.length) * 10) / 10;
-        avgCC = Math.round((wSubs.reduce((a, s) => a + s.cc_band, 0) / wSubs.length) * 10) / 10;
-        avgLR = Math.round((wSubs.reduce((a, s) => a + s.lr_band, 0) / wSubs.length) * 10) / 10;
-        avgGRA = Math.round((wSubs.reduce((a, s) => a + s.gra_band, 0) / wSubs.length) * 10) / 10;
-      } else {
-        avgC1 = Math.round((subs.reduce((a, s) => a + (s.c1_band || 0), 0) / subs.length) * 10) / 10;
-        avgCC = Math.round((subs.reduce((a, s) => a + (s.cc_band || 0), 0) / subs.length) * 10) / 10;
-        avgLR = Math.round((subs.reduce((a, s) => a + (s.lr_band || 0), 0) / subs.length) * 10) / 10;
-        avgGRA = Math.round((subs.reduce((a, s) => a + (s.gra_band || 0), 0) / subs.length) * 10) / 10;
+        writingAvg.TA_TR = Math.round((wSubs.reduce((a, s) => a + s.c1_band, 0) / wSubs.length) * 10) / 10;
+        writingAvg.CC = Math.round((wSubs.reduce((a, s) => a + s.cc_band, 0) / wSubs.length) * 10) / 10;
+        writingAvg.LR = Math.round((wSubs.reduce((a, s) => a + s.lr_band, 0) / wSubs.length) * 10) / 10;
+        writingAvg.GRA = Math.round((wSubs.reduce((a, s) => a + s.gra_band, 0) / wSubs.length) * 10) / 10;
       }
-      uniqueDone = new Set(subs.map((s) => s.task_id)).size;
+
+      const spSubs = subs.filter((s) => s.module_id === "speaking");
+      if (spSubs.length) {
+        speakingAvg.FC = Math.round((spSubs.reduce((a, s) => a + s.c1_band, 0) / spSubs.length) * 10) / 10;
+        speakingAvg.LR = Math.round((spSubs.reduce((a, s) => a + s.cc_band, 0) / spSubs.length) * 10) / 10;
+        speakingAvg.GRA = Math.round((spSubs.reduce((a, s) => a + s.lr_band, 0) / spSubs.length) * 10) / 10;
+        speakingAvg.PR = Math.round((spSubs.reduce((a, s) => a + s.gra_band, 0) / spSubs.length) * 10) / 10;
+      }
     }
 
     const totalPractice = (window.IELTS_WRITING_MODULE?.practiceTasks || []).length +
@@ -542,7 +549,9 @@ ${essayText}
         total_practice_tasks: totalPractice,
         avg_overall_band: avgOverall,
         best_overall_band: bestOverall,
-        criteria_averages: { TA_TR: avgC1, CC: avgCC, LR: avgLR, GRA: avgGRA }
+        criteria_averages: writingAvg,
+        writing_criteria_averages: writingAvg,
+        speaking_criteria_averages: speakingAvg
       },
       submissions: subs,
       server_gemini_configured: false

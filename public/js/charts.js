@@ -17,7 +17,7 @@ window.LMSCharts = {
           <text x="75" y="92" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">${completed}/${total} Chapters</text>
         </svg>
         <div style="font-size:0.82rem; color:#64748b; margin-top:4px; text-align:center;">
-          Writing Module Completion
+          Writing &amp; Speaking Completion
         </div>
       </div>
     `;
@@ -78,14 +78,7 @@ window.LMSCharts = {
     `;
   },
 
-  renderCriteriaBarsChart(criteriaAvg) {
-    const items = [
-      { key: "TA/TR", label: "Task Ach./Resp.", val: criteriaAvg?.TA_TR || 0, color: "#13294b" },
-      { key: "CC", label: "Coherence & Coh.", val: criteriaAvg?.CC || 0, color: "#0d7a6f" },
-      { key: "LR", label: "Lexical Resource", val: criteriaAvg?.LR || 0, color: "#5b35b5" },
-      { key: "GRA", label: "Grammar Range", val: criteriaAvg?.GRA || 0, color: "#d71920" }
-    ];
-
+  _renderBars(items) {
     return `
       <div style="display:flex; flex-direction:column; gap:11px; padding-top:6px;">
         ${items.map((it) => {
@@ -104,5 +97,27 @@ window.LMSCharts = {
         }).join("")}
       </div>
     `;
+  },
+
+  renderCriteriaBarsChart(criteriaAvg) {
+    return this.renderWritingCriteriaChart(criteriaAvg);
+  },
+
+  renderWritingCriteriaChart(criteriaAvg) {
+    return this._renderBars([
+      { key: "TA/TR", label: "Task Achievement / Response", val: criteriaAvg?.TA_TR || 0, color: "#13294b" },
+      { key: "CC", label: "Coherence & Cohesion", val: criteriaAvg?.CC || 0, color: "#0d7a6f" },
+      { key: "LR", label: "Lexical Resource", val: criteriaAvg?.LR || 0, color: "#5b35b5" },
+      { key: "GRA", label: "Grammatical Range & Accuracy", val: criteriaAvg?.GRA || 0, color: "#d71920" }
+    ]);
+  },
+
+  renderSpeakingCriteriaChart(criteriaAvg) {
+    return this._renderBars([
+      { key: "FC", label: "Fluency & Coherence", val: criteriaAvg?.FC || 0, color: "#0d7a6f" },
+      { key: "LR", label: "Lexical Resource", val: criteriaAvg?.LR || 0, color: "#5b35b5" },
+      { key: "GRA", label: "Grammatical Range & Accuracy", val: criteriaAvg?.GRA || 0, color: "#13294b" },
+      { key: "PR", label: "Pronunciation", val: criteriaAvg?.PR || 0, color: "#d71920" }
+    ]);
   }
 };
