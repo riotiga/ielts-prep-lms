@@ -3,8 +3,8 @@ window.ChaptersRenderer = {
   renderLessonChapter(chapterId) {
     switch (chapterId) {
       case "ch1": return this.renderCh1();
-      case "ch2": return this.renderCh2();
-      case "ch3": return this.renderCh3();
+      case "ch2": return this.renderCh3(); // Swapped: Assessment Criteria is now Chapter 2
+      case "ch3": return this.renderCh2(); // Swapped: Understanding Prompts is now Chapter 3
       case "ch4": return this.renderCh4();
       case "ch5": return this.renderCh5();
       default: return "<p>Chapter not found.</p>";
@@ -137,7 +137,7 @@ window.ChaptersRenderer = {
   renderCh2() {
     return `
       <section class="lesson-section">
-        <h3>2.1 Understanding Task 1 Prompts</h3>
+        <h3>3.1 Understanding Task 1 Prompts</h3>
         <p>In Academic Writing Task 1, careful prompt analysis is the foundation of a high Task Achievement score. Before writing a single sentence, examine the visual to identify its categories, units, timeframes or stages, and overall main features. Think about each guided question before clicking <em>Show Analysis</em>.</p>
 
         <div class="prompt-box">
@@ -162,7 +162,7 @@ window.ChaptersRenderer = {
           </details>
           <details class="qa-item">
             <summary>Q3: How important is it to refer to the specific data and figures in the chart?</summary>
-            <div class="qa-body">Very important. You must support your descriptions of trends and comparisons with accurate figures from the chart. Leaving out numerical data prevents the reader from seeing a clear picture and limits your Task Achievement score.</div>
+            <div class="qa-body">Very important. You must support your descriptions of trends and comparisons with accurate figures from the chart. Leaving out numerical data prevents the reader from seeing a clear picture and limits your Task Achievement score (as covered in Chapter 2).</div>
           </details>
           <details class="qa-item">
             <summary>Q4: How could you structure your response effectively for this prompt?</summary>
@@ -202,7 +202,7 @@ window.ChaptersRenderer = {
       </section>
 
       <section class="lesson-section">
-        <h3>2.2 Understanding Task 2 Prompts</h3>
+        <h3>3.2 Understanding Task 2 Prompts</h3>
         <p>In Writing Task 2, failing to answer every part of the prompt is one of the fastest ways to lose marks in Task Response. Always separate the prompt into two elements: the <strong>premise</strong> (background statement) and the <strong>specific instruction question(s)</strong>.</p>
 
         <div class="prompt-box purple">
@@ -249,7 +249,7 @@ window.ChaptersRenderer = {
   renderCh3() {
     return `
       <section class="lesson-section">
-        <h3>3.1 Overview of the Four Assessment Criteria</h3>
+        <h3>2.1 Overview of the Four Assessment Criteria</h3>
         <p>IELTS Writing is assessed using detailed performance descriptors covering Bands 0 to 9 across four equally weighted criteria (<strong>25% each</strong>):</p>
         <div class="data-table-wrap">
           <table class="data-table teal-head">
@@ -265,7 +265,7 @@ window.ChaptersRenderer = {
       </section>
 
       <section class="lesson-section">
-        <h3>3.2 Detailed Breakdown of the Four Criteria</h3>
+        <h3>2.2 Detailed Breakdown of the Four Criteria</h3>
         <h4>▸ Task Achievement (TA) — Task 1</h4>
         <p>Measures how appropriately, accurately, and relevantly your response fulfils the task requirements in at least 150 words. Academic Task 1 is strictly factual (never speculate about causes outside the visual).</p>
         <ul>
@@ -275,7 +275,7 @@ window.ChaptersRenderer = {
           <li>Presenting the response in an appropriate report (or letter) format.</li>
         </ul>
 
-        <h4>▸ Task Response (TR) — Task 2 (Section 3.3)</h4>
+        <h4>▸ Task Response (TR) — Task 2 (Section 2.3)</h4>
         <p>In Task 2 (at least 250 words), you must formulate and develop a clear position supported with logical explanations and relevant examples:</p>
         <ul>
           <li>How fully you address all parts of the prompt;</li>
@@ -306,7 +306,7 @@ window.ChaptersRenderer = {
       </section>
 
       <section class="lesson-section">
-        <h3>3.4 Official IELTS Writing Band Descriptors (Updated May 2023)</h3>
+        <h3>2.4 Official IELTS Writing Band Descriptors (Updated May 2023)</h3>
         <p>Explore the official scoring criteria below. <strong>Bolded text</strong> indicates negative features that will limit a rating.</p>
         <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
           <button type="button" class="step-tab active" data-bd-task="task1">Writing Task 1</button>
@@ -406,7 +406,7 @@ window.ChaptersRenderer = {
     return `
       <section class="lesson-section">
         <h3>Interactive 7-Step IELTS Writing Framework</h3>
-        <p>Follow these seven repeatable steps—demonstrated using the same colour-coded Task 2 model essay (<em>Zoos</em> prompt)—to see how content, position, structure, cohesion, vocabulary, grammar, and proofreading work together.</p>
+        <p>Writing a high-scoring IELTS Writing Task under exam time pressure becomes far more manageable when you follow a structured, repeatable <strong>seven-step workflow</strong>: <strong>(1) Answer all parts of the question</strong> thoroughly so no requirement is missed, <strong>(2) Present a clear, consistent position</strong> from introduction to conclusion, <strong>(3) Structure your essay</strong> into well-proportioned paragraphs with one central idea each, <strong>(4) Use natural linking devices and referencing</strong> to connect ideas smoothly, <strong>(5) Use a varied and accurate range of vocabulary</strong> with natural collocations, <strong>(6) Use a balanced range of grammatical structures accurately</strong>, and finally <strong>(7) Check and proofread your essay</strong> systematically during the last 3–5 minutes to eliminate avoidable slips. Explore each step below using the same colour-coded Task 2 model essay (<em>Zoos</em> prompt) to see how all seven elements work together.</p>
         <div class="step-tabs" id="ch5-step-tabs">
           <button type="button" class="step-tab active" data-step="1">5.1 Answer All Parts</button>
           <button type="button" class="step-tab" data-step="2">5.2 Clear Position</button>

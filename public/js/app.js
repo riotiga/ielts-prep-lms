@@ -583,12 +583,14 @@
       </div>
     `;
 
-    // Writing Chapter 3 interactive band descriptors table
-    if (!isSp && ch.id === "ch3") {
+    // Writing Chapter 2 (Assessment Criteria — swapped with Ch 3) interactive band descriptors table
+    if (!isSp && ch.id === "ch2") {
       const host = $("#band-descriptors-table-host");
       const refreshTable = () => {
         host.innerHTML = window.ChaptersRenderer.renderBandTable(state.bdTask, state.bdShowAll);
-        $("#btn-toggle-all-bands").textContent = state.bdShowAll ? "Show Bands 7–9 Only" : "Show Full Bands 1–9";
+        $("#btn-toggle-all-bands").textContent = state.bdShowAll
+          ? (state.lang === "id" ? "Tampilkan Band 7–9 Saja" : "Show Bands 7–9 Only")
+          : (state.lang === "id" ? "Tampilkan Semua Band 1–9" : "Show Full Bands 1–9");
       };
       refreshTable();
       $$("[data-bd-task]").forEach((btn) => {
@@ -605,15 +607,18 @@
       });
     }
 
-    // Writing Chapter 5 interactive 7-step tabs
+    // Writing Chapter 5 interactive 7-step tabs (bilingual EN / ID)
     if (!isSp && ch.id === "ch5") {
       const host = $("#ch5-step-host");
-      host.innerHTML = window.ChaptersRenderer.renderCh5Step(1);
+      const renderStep = (n) => (state.lang === "id" && window.IELTS_ID_RENDERER?.renderWCh5Step)
+        ? window.IELTS_ID_RENDERER.renderWCh5Step(n)
+        : window.ChaptersRenderer.renderCh5Step(n);
+      host.innerHTML = renderStep(1);
       $$("#ch5-step-tabs .step-tab").forEach((btn) => {
         btn.addEventListener("click", () => {
           $$("#ch5-step-tabs .step-tab").forEach((b) => b.classList.remove("active"));
           btn.classList.add("active");
-          host.innerHTML = window.ChaptersRenderer.renderCh5Step(Number(btn.dataset.step));
+          host.innerHTML = renderStep(Number(btn.dataset.step));
         });
       });
     }

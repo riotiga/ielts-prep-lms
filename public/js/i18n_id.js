@@ -5,8 +5,8 @@ window.IELTS_ID_RENDERER = {
   renderWritingChapter(chapterId) {
     switch (chapterId) {
       case "ch1": return this.wCh1();
-      case "ch2": return this.wCh2();
-      case "ch3": return this.wCh3();
+      case "ch2": return this.wCh3(); // Ditukar: Assessment Criteria menjadi Chapter 2
+      case "ch3": return this.wCh2(); // Ditukar: Understanding Prompts menjadi Chapter 3
       case "ch4": return this.wCh4();
       case "ch5": return this.wCh5();
       default: return window.ChaptersRenderer.renderLessonChapter(chapterId);
@@ -149,7 +149,7 @@ window.IELTS_ID_RENDERER = {
   wCh2() {
     return `
       <section class="lesson-section">
-        <h3>2.1 Memahami Prompt Task 1</h3>
+        <h3>3.1 Memahami Prompt Task 1</h3>
         <p>Pada Academic Writing Task 1, analisis <em>prompt</em> yang cermat adalah fondasi skor <em>Task Achievement</em> yang tinggi. Sebelum mulai menulis, amati visual untuk mengidentifikasi kategori, satuan, rentang waktu/tahapan, dan <em>key features</em> utamanya. Pikirkan jawaban tiap pertanyaan panduan sebelum membuka analisisnya.</p>
 
         <div class="prompt-box">
@@ -214,7 +214,7 @@ window.IELTS_ID_RENDERER = {
       </section>
 
       <section class="lesson-section">
-        <h3>2.2 Memahami Prompt Task 2</h3>
+        <h3>3.2 Memahami Prompt Task 2</h3>
         <p>Pada Writing Task 2, melewatkan salah satu bagian pertanyaan adalah cara tercepat kehilangan poin di <em>Task Response</em>. Selalu pisahkan <em>prompt</em> menjadi dua unsur: <strong>premise</strong> (pernyataan latar belakang) dan <strong>pertanyaan instruksi spesifik</strong>.</p>
 
         <div class="prompt-box purple">
@@ -261,7 +261,7 @@ window.IELTS_ID_RENDERER = {
   wCh3() {
     return `
       <section class="lesson-section">
-        <h3>3.1 Gambaran Umum Empat Kriteria Penilaian</h3>
+        <h3>2.1 Gambaran Umum Empat Kriteria Penilaian</h3>
         <p>IELTS Writing dinilai menggunakan deskriptor performa resmi Band 0 hingga 9 pada empat kriteria dengan bobot sama rata (<strong>25% masing-masing</strong>):</p>
         <div class="data-table-wrap">
           <table class="data-table teal-head">
@@ -277,7 +277,7 @@ window.IELTS_ID_RENDERER = {
       </section>
 
       <section class="lesson-section">
-        <h3>3.2 Rincian Empat Kriteria Penilaian</h3>
+        <h3>2.2 Rincian Empat Kriteria Penilaian</h3>
         <h4>▸ Task Achievement (TA) — Task 1</h4>
         <p>Mengukur seberapa tepat, akurat, dan relevan tulisan Anda memenuhi syarat tugas dalam minimal 150 kata. Academic Task 1 bersifat murni faktual (jangan berspekulasi soal penyebab di luar visual).</p>
         <ul>
@@ -287,7 +287,7 @@ window.IELTS_ID_RENDERER = {
           <li>Menyajikan tulisan dalam format laporan (atau surat) yang sesuai.</li>
         </ul>
 
-        <h4>▸ Task Response (TR) — Task 2 (Bagian 3.3)</h4>
+        <h4>▸ Task Response (TR) — Task 2 (Bagian 2.3)</h4>
         <p>Pada Task 2 (minimal 250 kata), Anda harus merumuskan dan mengembangkan posisi (<em>position</em>) yang jelas dengan penjelasan logis dan contoh relevan:</p>
         <ul>
           <li>Seberapa tuntas Anda menjawab seluruh bagian <em>prompt</em>;</li>
@@ -318,7 +318,7 @@ window.IELTS_ID_RENDERER = {
       </section>
 
       <section class="lesson-section">
-        <h3>3.4 Official IELTS Writing Band Descriptors (Updated May 2023)</h3>
+        <h3>2.4 Official IELTS Writing Band Descriptors (Updated May 2023)</h3>
         <p>Pelajari tabel rubrik resmi (tetap dalam bahasa Inggris asli agar akurat sesuai standar examiner). <strong>Teks tebal (bold)</strong> menandakan fitur negatif yang membatasi skor.</p>
         <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
           <button type="button" class="step-tab active" data-bd-task="task1">Writing Task 1</button>
@@ -385,7 +385,7 @@ window.IELTS_ID_RENDERER = {
     return `
       <section class="lesson-section">
         <h3>Kerangka Kerja Interaktif 7 Langkah Menulis IELTS</h3>
-        <p>Ikuti tujuh langkah praktis berikut—diilustrasikan dengan esai model Task 2 bertema <em>Zoos</em> (contoh esai dipertahankan dalam bahasa Inggris asli agar Anda bisa melihat langsung penerapan struktur, <em>linking devices</em>, <em>collocation</em>, dan <em>grammar</em>).</p>
+        <p>Menulis jawaban IELTS Writing Task dengan skor tinggi di bawah tekanan waktu akan jauh lebih terarah jika Anda mengikuti <strong>7 langkah sistematis</strong> berikut: <strong>(1) Menjawab seluruh bagian pertanyaan (Answer All Parts)</strong> agar tidak ada tuntutan <em>prompt</em> yang terlewat, <strong>(2) Menyampaikan posisi/pendapat yang jelas dan konsisten (Present a Clear Position)</strong> dari awal hingga akhir, <strong>(3) Menyusun struktur paragraf yang logis (Structure Your Essay)</strong> dengan satu ide pokok per paragraf, <strong>(4) Menggunakan <em>linking devices</em> dan <em>referencing</em> secara alami</strong> untuk menghubungkan antaride, <strong>(5) Menggunakan variasi kosakata dan <em>collocation</em> yang akurat (Range of Vocabulary)</strong>, <strong>(6) Memadukan beragam struktur kalimat dan <em>grammar</em> secara tepat (Grammatical Range &amp; Accuracy)</strong>, serta <strong>(7) Memeriksa ulang tulisan (<em>Proofreading</em>)</strong> pada 3–5 menit terakhir untuk menghilangkan kesalahan sepele. Pelajari penerapan ketujuh langkah tersebut pada contoh esai model Task 2 bertema <em>Zoos</em> di bawah ini (teks esai dipertahankan dalam Bahasa Inggris asli).</p>
         <div class="step-tabs" id="ch5-step-tabs">
           <button type="button" class="step-tab active" data-step="1">5.1 Jawab Semua Bagian</button>
           <button type="button" class="step-tab" data-step="2">5.2 Posisi Jelas</button>
@@ -397,6 +397,113 @@ window.IELTS_ID_RENDERER = {
         </div>
         <div id="ch5-step-host"></div>
       </section>
+    `;
+  },
+
+  renderWCh5Step(stepNum) {
+    const promptLine = `<p style="font-style:italic; color:#475569; margin-bottom:12px;"><strong>Prompt:</strong> Some people think that wild animals should not be kept in zoos. Others believe that there are good reasons for having zoos. Discuss both these views and give your own opinion.</p>`;
+
+    if (stepNum === 1) {
+      return `
+        <p><strong>Langkah 1 — Jawab Semua Bagian Pertanyaan:</strong> Sebelum mulai menulis, identifikasi setiap tuntutan pada <em>prompt</em> dan petakan masing-masing ke paragraf khusus agar tidak ada yang terlewat (melewatkan satu bagian membatasi <em>Task Response</em> di Band 5). Perhatikan kode warna pada contoh esai berikut: <span class="hl-purple">Pandangan Pertama (Pro-Zoo)</span>, <span class="hl-green">Pandangan Kedua (Anti-Zoo)</span>, dan <span class="hl-rose">Opini Pribadi Penulis</span>.</p>
+        <div class="essay-annotated">
+          ${promptLine}
+          <p><strong>[Intro]</strong> Wild animals are kept in zoos all over the world. At present, zoos are a tourist attraction in many countries and need wild animals to attract visitors. I believe that wild creatures should not be kept in zoos and there should be alternative ways to see them.</p>
+          <p><strong>[One View]</strong> <span class="hl-purple">There are many good reasons for having zoos in our cities. Most importantly, they attract tourists and make money for the city. Visitors get the chance to see wild animals that they would not see unless they travelled far away. Rare species, like the Chinese panda, the Indian tiger, or the African rhino for example, are endangered and if we had no zoos they would die. Zoos care for these animals and give us the chance to see them. Therefore, we cannot underestimate the educational importance of zoos.</span></p>
+          <p><strong>[Second View]</strong> <span class="hl-green">However, many people feel that wild animals should be free. They should not be kept in cages and small areas in a zoo. This is cruel for animals and they often die because they are not in their natural habitat. We frequently see news stories about rare animals dying in zoos or getting sick because the area is not big enough or suitable for wild animals like lions or polar bears. Also, these animals are unhappy and sometimes attack humans. Caging wild animals is unhealthy for the animals and is cruel.</span></p>
+          <p><strong>[Your Opinion]</strong> <span class="hl-rose">Both views put forward valid points; however, I strongly believe that zoos are no place for wild animals. If animals need to be cared for, they should be looked after in their natural habitat in game parks or wildlife reserves. Governments should look after the precious wild animals in their country and should close down zoos that profit from them.</span></p>
+          <p><strong>[Conclusion]</strong> In conclusion, although people believe that zoos are good places to keep wild animals because they can earn money and educate people, I feel that we do not need zoos anymore. As far as I am concerned, wild animals should be set free.</p>
+        </div>
+      `;
+    }
+    if (stepNum === 2) {
+      return `
+        <p><strong>Langkah 2 — Sampaikan Posisi yang Jelas &amp; Konsisten:</strong> Nyatakan posisi Anda secara singkat di <em>Introduction</em>, kembangkan dan dukung di paragraf isi, lalu tegaskan kembali di <em>Conclusion</em> agar examiner tidak ragu melihat pendirian Anda (<span class="hl-position">Pernyataan Posisi Jelas</span>).</p>
+        <div class="essay-annotated">
+          ${promptLine}
+          <p><strong>[Intro]</strong> Wild animals are kept in zoos all over the world. At present, zoos are a tourist attraction in many countries and need wild animals to attract visitors. <span class="hl-position">I believe that wild creatures should not be kept in zoos</span> and there should be alternative ways to see them.</p>
+          <p><strong>[Body 1]</strong> There are many good reasons for having zoos in our cities. Most importantly, they attract tourists and make money for the city. Visitors get the chance to see wild animals that they would not see unless they travelled far away. Rare species, like the Chinese panda, the Indian tiger, or the African rhino for example, are endangered and if we had no zoos they would die. Zoos care for these animals and give us the chance to see them. Therefore, we cannot underestimate the educational importance of zoos.</p>
+          <p><strong>[Body 2]</strong> However, many people feel that wild animals should be free. They should not be kept in cages and small areas in a zoo. This is cruel for animals and they often die because they are not in their natural habitat. We frequently see news stories about rare animals dying in zoos or getting sick because the area is not big enough or suitable for wild animals like lions or polar bears. Also, these animals are unhappy and sometimes attack humans. Caging wild animals is unhealthy for the animals and is cruel.</p>
+          <p><strong>[Body 3]</strong> Both views put forward valid points; <span class="hl-position">however, I strongly believe that zoos are no place for wild animals.</span> If animals need to be cared for, they should be looked after in their natural habitat in game parks or wildlife reserves. Governments should look after the precious wild animals in their country and should close down zoos that profit from them.</p>
+          <p><strong>[Conclusion]</strong> In conclusion, although people believe that zoos are good places to keep wild animals because they can earn money and educate people, I feel that we do not need zoos anymore. <span class="hl-position">As far as I am concerned, wild animals should be set free.</span></p>
+        </div>
+      `;
+    }
+    if (stepNum === 3) {
+      return `
+        <p><strong>Langkah 3 — Susun Struktur Esai dengan Rapi:</strong> Bagi esai menjadi paragraf-paragraf yang proporsional—satu ide pokok per paragraf—dan selalu beri satu baris kosong antarparagraf untuk mendongkrak skor <em>Coherence &amp; Cohesion</em>.</p>
+        <div class="data-table-wrap">
+          <table class="data-table purple-head">
+            <thead><tr><th style="width:190px;">Peran Paragraf</th><th>Contoh Paragraf Model (Satu Ide Pokok per Paragraf)</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Introduction</strong><br/><span style="font-size:0.78rem; color:#64748b;">Parafrase topik &amp; posisi awal</span></td><td>Wild animals are kept in zoos all over the world. At present, zoos are a tourist attraction in many countries and need wild animals to attract visitors. I believe that wild creatures should not be kept in zoos and there should be alternative ways to see them.</td></tr>
+              <tr><td><strong>Body Paragraph 1</strong><br/><span style="font-size:0.78rem; color:#64748b;">Pandangan Pertama</span></td><td>There are many good reasons for having zoos in our cities. Most importantly, they attract tourists and make money for the city. Visitors get the chance to see wild animals that they would not see unless they travelled far away. Rare species, like the Chinese panda, the Indian tiger, or the African rhino for example, are endangered and if we had no zoos they would die. Zoos care for these animals and give us the chance to see them. Therefore, we cannot underestimate the educational importance of zoos.</td></tr>
+              <tr><td><strong>Body Paragraph 2</strong><br/><span style="font-size:0.78rem; color:#64748b;">Pandangan Kedua</span></td><td>However, many people feel that wild animals should be free. They should not be kept in cages and small areas in a zoo. This is cruel for animals and they often die because they are not in their natural habitat. We frequently see news stories about rare animals dying in zoos or getting sick because the area is not big enough or suitable for wild animals like lions or polar bears. Also, these animals are unhappy and sometimes attack humans. Caging wild animals is unhealthy for the animals and is cruel.</td></tr>
+              <tr><td><strong>Body Paragraph 3</strong><br/><span style="font-size:0.78rem; color:#64748b;">Opini Pribadi</span></td><td>Both views put forward valid points; however, I strongly believe that zoos are no place for wild animals. If animals need to be cared for, they should be looked after in their natural habitat in game parks or wildlife reserves. Governments should look after the precious wild animals in their country and should close down zoos that profit from them.</td></tr>
+              <tr><td><strong>Conclusion</strong><br/><span style="font-size:0.78rem; color:#64748b;">Ringkasan &amp; penegasan akhir</span></td><td>In conclusion, although people believe that zoos are good places to keep wild animals because they can earn money and educate people, I feel that we do not need zoos anymore. As far as I am concerned, wild animals should be set free.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+    if (stepNum === 4) {
+      return `
+        <p><strong>Langkah 4 — Gunakan Linking Devices &amp; Referencing Secara Alami:</strong> Padukan kata transisi, konjungsi subordinatif, dan kata ganti rujukan (<span class="hl-linker">Linking Devices &amp; Referencing</span>) secara bervariasi—hindari memaksakan konektor berat di setiap awal kalimat agar alur tidak terasa mekanis.</p>
+        <div class="essay-annotated">
+          ${promptLine}
+          <p><strong>[Intro]</strong> Wild animals are kept in zoos all over the world. <span class="hl-linker">At present,</span> zoos are a tourist attraction in many countries and need wild animals to attract visitors. I believe that wild creatures should not be kept in zoos <span class="hl-linker">and</span> there should be alternative ways to see <span class="hl-linker">them</span>.</p>
+          <p><strong>[Body 1]</strong> There are many good reasons for having zoos in our cities. <span class="hl-linker">Most importantly, they</span> attract tourists and make money for the city. Visitors get the chance to see wild animals that <span class="hl-linker">they</span> would not see <span class="hl-linker">unless</span> they travelled far away. Rare species, like the Chinese panda, the Indian tiger, or the African rhino <span class="hl-linker">for example,</span> are endangered and if we had no zoos they would die. Zoos care for <span class="hl-linker">these animals</span> and give us the chance to see them. <span class="hl-linker">Therefore,</span> we cannot underestimate the educational importance of zoos.</p>
+          <p><strong>[Body 2]</strong> <span class="hl-linker">However,</span> many people feel that wild animals should be free. <span class="hl-linker">They</span> should not be kept in cages and small areas in a zoo. This is cruel for animals and they often die <span class="hl-linker">because</span> they are not in their natural habitat. We frequently see news stories about rare animals dying in zoos or getting sick because the area is not big enough or suitable for wild animals like lions or polar bears. <span class="hl-linker">Also, these animals</span> are unhappy and sometimes attack humans. Caging wild animals is unhealthy for the animals <span class="hl-linker">and</span> is cruel.</p>
+          <p><strong>[Body 3]</strong> <span class="hl-linker">Both views put forward valid points; however,</span> I strongly believe that zoos are no place for wild animals. If animals need to be cared for, they should be looked after in their natural habitat in game parks or wildlife reserves. Governments should look after the precious wild animals in their country <span class="hl-linker">and</span> should close down zoos that profit from them.</p>
+          <p><strong>[Conclusion]</strong> <span class="hl-linker">In conclusion, although</span> people believe that zoos are good places to keep wild animals <span class="hl-linker">because</span> they can earn money and educate people, I feel that we do not need zoos anymore. <span class="hl-linker">As far as I am concerned,</span> wild animals should be set free.</p>
+        </div>
+      `;
+    }
+    if (stepNum === 5) {
+      return `
+        <p><strong>Langkah 5 — Gunakan Variasi Kosakata &amp; Collocation yang Tepat:</strong> Untuk meraih skor <em>Lexical Resource</em> tinggi, gunakan kosakata spesifik topik, <em>collocation</em> alami, <em>phrasal verbs</em>, dan ungkapan idiomatik (<span class="hl-vocab">Collocations &amp; Idiomatic Language</span>). Selalu utamakan kata yang Anda yakini ejaannya agar terhindar dari <em>spelling errors</em>/<em>typos</em>.</p>
+        <div class="essay-annotated">
+          ${promptLine}
+          <p><strong>[Intro]</strong> Wild animals are kept in zoos all over the world. At present, zoos are a tourist attraction in many countries and need wild animals to attract visitors. I believe that wild creatures should not be kept in zoos and there should be alternative ways to see them.</p>
+          <p><strong>[Body 1]</strong> There are many good reasons for having zoos in our cities. Most importantly, they attract tourists and <span class="hl-vocab">make money</span> for the city. Visitors get the <span class="hl-vocab">chance to see</span> wild animals that they would not see unless they travelled far away. Rare species, like the Chinese panda, the Indian tiger, or the African rhino for example, are endangered and if we had no zoos they would die. Zoos care for these animals and give us the chance to see them. Therefore, we cannot <span class="hl-vocab">underestimate the educational importance</span> of zoos.</p>
+          <p><strong>[Body 2]</strong> However, many people feel that wild animals should be free. They should not be kept in cages and small areas in a zoo. This is cruel for animals and they often die because they are not in their natural habitat. We frequently see news stories about rare animals dying in zoos or getting sick because the area is not big enough or suitable for wild animals like lions or polar bears. Also, these animals are unhappy and sometimes attack humans. Caging wild animals is unhealthy for the animals and is cruel.</p>
+          <p><strong>[Body 3]</strong> Both views <span class="hl-vocab">put forward valid points</span>; however, I strongly believe that zoos are no place for wild animals. If animals need <span class="hl-vocab">to be cared for</span>, they should be <span class="hl-vocab">looked after</span> in their natural habitat in game parks or wildlife reserves. Governments should look after the precious wild animals in their country and should <span class="hl-vocab">close down</span> zoos that profit from them.</p>
+          <p><strong>[Conclusion]</strong> In conclusion, although people believe that zoos are good places to keep wild animals because they can earn money and educate people, I feel that we do not need zoos anymore. As far as I am concerned, wild animals should be <span class="hl-vocab">set free</span>.</p>
+        </div>
+      `;
+    }
+    if (stepNum === 6) {
+      return `
+        <p><strong>Langkah 6 — Gunakan Variasi Struktur Grammar Secara Akurat:</strong> Skor tinggi di <em>Grammatical Range &amp; Accuracy</em> membutuhkan keseimbangan kalimat sederhana, majemuk, dan kompleks (<span class="hl-grammar">Passive, Conditionals, Relative &amp; Subordinate Clauses</span>) disertai kontrol ketat pada <em>subject–verb agreement</em>, <em>tenses</em>, artikel, dan tanda baca.</p>
+        <div class="essay-annotated">
+          ${promptLine}
+          <p><strong>[Intro]</strong> Wild animals <span class="hl-grammar">are kept</span> in zoos all over the world. At present, zoos are a tourist attraction in many countries and need wild animals to attract visitors. I believe <span class="hl-grammar">that wild creatures should not be kept in zoos</span> and there should be alternative ways to see them.</p>
+          <p><strong>[Body 1]</strong> There are many good reasons for having zoos in our cities. Most importantly, they attract tourists and make money for the city. Visitors get the chance to see wild animals <span class="hl-grammar">that they would not see unless they travelled far away</span>. Rare species, like the Chinese panda, the Indian tiger, or the African rhino for example, are endangered and <span class="hl-grammar">if we had no zoos they would die</span>. Zoos care for these animals and give us the chance to see them. Therefore, we cannot underestimate the educational importance of zoos.</p>
+          <p><strong>[Body 2]</strong> However, many people feel that wild animals should be free. They <span class="hl-grammar">should not be kept</span> in cages and small areas in a zoo. This is cruel for animals and they often die <span class="hl-grammar">because they are not in their natural habitat</span>. We frequently see news stories about rare animals dying in zoos or getting sick because the area is not big enough or suitable for wild animals like lions or polar bears. Also, these animals are unhappy and sometimes attack humans. Caging wild animals is unhealthy for the animals and is cruel.</p>
+          <p><strong>[Body 3]</strong> Both views put forward valid points; however, I strongly believe that zoos are no place for wild animals. <span class="hl-grammar">If animals need to be cared for, they should be looked after</span> in their natural habitat in game parks or wildlife reserves. Governments should look after the precious wild animals in their country and should close down zoos <span class="hl-grammar">that profit from them</span>.</p>
+          <p><strong>[Conclusion]</strong> In conclusion, <span class="hl-grammar">although people believe that zoos are good places to keep wild animals because they can earn money and educate people</span>, I feel that we do not need zoos anymore. As far as I am concerned, wild animals <span class="hl-grammar">should be set free</span>.</p>
+        </div>
+      `;
+    }
+    return `
+      <p><strong>Langkah 7 — Periksa Ulang Esai Anda (Proofreading):</strong> Selalu sisakan <strong>3 hingga 5 menit terakhir</strong> untuk memeriksa tulisan Anda secara sistematis menggunakan daftar periksa interaktif di bawah ini:</p>
+      <div class="data-table-wrap">
+        <table class="data-table teal-head">
+          <thead><tr><th style="width:70px;">Selesai</th><th>Pertanyaan Proofreading Akhir</th><th>Kriteria Terkait</th></tr></thead>
+          <tbody>
+            <tr><td><input type="checkbox" /></td><td><strong>Apakah saya sudah menjawab seluruh bagian pertanyaan?</strong></td><td>Task Response</td></tr>
+            <tr><td><input type="checkbox" /></td><td><strong>Apakah pembagian paragraf sudah jelas dan logis?</strong></td><td>Coherence &amp; Cohesion</td></tr>
+            <tr><td><input type="checkbox" /></td><td><strong>Apakah saya sudah memakai <em>linking devices</em> secara tepat dan alami?</strong></td><td>Coherence &amp; Cohesion</td></tr>
+            <tr><td><input type="checkbox" /></td><td><strong>Apakah ejaan (<em>spelling</em>) sudah benar dan kosakata cukup bervariasi?</strong></td><td>Lexical Resource</td></tr>
+            <tr><td><input type="checkbox" /></td><td><strong>Apakah struktur kalimat kompleks sudah digunakan secara akurat?</strong></td><td>Grammatical Range &amp; Accuracy</td></tr>
+            <tr><td><input type="checkbox" /></td><td><strong>Apakah tanda baca (<em>punctuation</em>) sudah tepat di seluruh tulisan?</strong></td><td>Grammatical Range &amp; Accuracy</td></tr>
+            <tr><td><input type="checkbox" /></td><td><strong>Apakah saya sudah mengecek <em>word count</em> dan meninjau seluruh esai?</strong></td><td>Overall Quality Control</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout purple">
+        <strong>Siap menuju Chapter 6!</strong> Setelah Anda menandai Chapter 5 selesai di bawah, Anda akan membuka <strong>Chapter 6 Practice Bank &amp; AI Examiner Studio</strong> berisi 10 soal latihan IELTS Writing autentik.
+      </div>
     `;
   },
 
