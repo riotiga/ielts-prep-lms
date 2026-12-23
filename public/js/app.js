@@ -66,18 +66,36 @@
     return "band-low";
   }
 
+  let useLocalBackend = window.location.hostname.endsWith("github.io") || window.location.protocol === "file:";
+
   async function api(path, options = {}) {
+    if (useLocalBackend && window.LocalLMSBackend) {
+      return window.LocalLMSBackend.handle(path, options, state.token);
+    }
     const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
     if (state.token) headers["Authorization"] = `Bearer ${state.token}`;
-    const res = await fetch(path, { ...options, headers });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      if (res.status === 401 && state.token) {
-        logoutLocal();
+    try {
+      const res = await fetch(path, { ...options, headers });
+      const contentType = res.headers.get("content-type") || "";
+      if (!contentType.includes("application/json") && res.status === 404 && window.LocalLMSBackend) {
+        useLocalBackend = true;
+        return window.LocalLMSBackend.handle(path, options, state.token);
       }
-      throw new Error(data.error || `Request failed (${res.status})`);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (res.status === 401 && state.token) {
+          logoutLocal();
+        }
+        throw new Error(data.error || `Request failed (${res.status})`);
+      }
+      return data;
+    } catch (err) {
+      if (err instanceof TypeError && window.LocalLMSBackend) {
+        useLocalBackend = true;
+        return window.LocalLMSBackend.handle(path, options, state.token);
+      }
+      throw err;
     }
-    return data;
   }
 
   function logoutLocal() {
