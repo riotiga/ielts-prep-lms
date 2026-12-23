@@ -15,16 +15,16 @@ window.IELTS_WRITING_MODULE = {
     {
       id: "ch2",
       number: 2,
-      title: "Understanding Writing Prompts",
-      tagline: "Learn how to decode Task 1 visuals and Task 2 essay questions accurately before you start writing.",
+      title: "IELTS Writing Assessment Criteria",
+      tagline: "Discover how examiners evaluate your Task 1 and Task 2 scripts across the 9-band scale.",
       estimatedMinutes: 15,
       type: "lesson"
     },
     {
       id: "ch3",
       number: 3,
-      title: "IELTS Writing Assessment Criteria",
-      tagline: "Discover how examiners evaluate your Task 1 and Task 2 scripts across the 9-band scale.",
+      title: "Understanding Writing Prompts",
+      tagline: "Learn how to decode Task 1 visuals and Task 2 essay questions accurately before you start writing.",
       estimatedMinutes: 15,
       type: "lesson"
     },
