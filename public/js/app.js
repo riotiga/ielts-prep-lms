@@ -22,6 +22,7 @@
     selectedSpeakingSetId: "sp-set1",
     selectedSpeakingPart: 1,
     recapFilter: "all",
+    lang: localStorage.getItem("ielts_lms_lang") || "id",
     recorder: {
       mediaRecorder: null,
       stream: null,
@@ -547,9 +548,16 @@
     const isDone = mp.completed_chapters.includes(ch.id);
     const nextCh = modDef.chapters.find((c) => c.number === ch.number + 1);
     const prevCh = modDef.chapters.find((c) => c.number === ch.number - 1);
-    const bodyHtml = isSp
-      ? window.SpeakingRenderer.renderLessonChapter(ch.id)
-      : window.ChaptersRenderer.renderLessonChapter(ch.id);
+    const bodyHtml = (() => {
+      if (state.lang === "id" && window.IELTS_ID_RENDERER) {
+        return isSp
+          ? window.IELTS_ID_RENDERER.renderSpeakingChapter(ch.id)
+          : window.IELTS_ID_RENDERER.renderWritingChapter(ch.id);
+      }
+      return isSp
+        ? window.SpeakingRenderer.renderLessonChapter(ch.id)
+        : window.ChaptersRenderer.renderLessonChapter(ch.id);
+    })();
 
     $("#view-container").innerHTML = `
       <div class="chapter-header-banner" style="${isSp ? "background:linear-gradient(120deg, #0d4a44 0%, #13294b 100%);" : ""}">
@@ -1359,6 +1367,22 @@
   function initGlobalHandlers() {
     $$(".nav-item[data-nav]").forEach((btn) => {
       btn.addEventListener("click", () => navigate(btn.dataset.nav));
+    });
+
+    const syncLangButtons = () => {
+      $$(".lang-btn[data-lang]").forEach((b) => b.classList.toggle("active", b.dataset.lang === state.lang));
+    };
+    syncLangButtons();
+    $$(".lang-btn[data-lang]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextLang = btn.dataset.lang;
+        if (nextLang === state.lang) return;
+        state.lang = nextLang;
+        localStorage.setItem("ielts_lms_lang", nextLang);
+        syncLangButtons();
+        showToast(nextLang === "id" ? "Bahasa penjelasan: Bahasa Indonesia (contoh tetap English)" : "Explanation language: English");
+        if (state.user) navigate(state.currentView);
+      });
     });
 
     $("#btn-logout").addEventListener("click", async () => {
