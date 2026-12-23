@@ -5,7 +5,10 @@ window.LocalLMSBackend = (() => {
   const STORE_SESSIONS = "ielts_lms_gh_sessions_v1";
   const STORE_PROGRESS = "ielts_lms_gh_progress_v1";
   const STORE_SUBS = "ielts_lms_gh_subs_v1";
-  const CHAPTER_ORDER = ["ch1", "ch2", "ch3", "ch4", "ch5", "ch6"];
+  const CHAPTER_ORDERS = {
+    writing: ["ch1", "ch2", "ch3", "ch4", "ch5", "ch6"],
+    speaking: ["sp1", "sp2", "sp3", "sp4", "sp5"]
+  };
 
   const load = (k, fallback) => {
     try { return JSON.parse(localStorage.getItem(k) || "null") ?? fallback; } catch { return fallback; }
@@ -484,8 +487,24 @@ ${essayText}
 
   function buildProgressPayload(user) {
     const allProg = load(STORE_PROGRESS, {});
-    const completedMap = allProg[user.username] || {};
-    const unlocked = CHAPTER_ORDER.filter((ch, idx) => idx === 0 || Boolean(completedMap[CHAPTER_ORDER[idx - 1]]));
+    const userProg = allProg[user.username] || {};
+
+    const buildMod = (modKey) => {
+      const order = CHAPTER_ORDERS[modKey];
+      const completed = order.filter((id) => Boolean(userProg[id]));
+      const unlocked = order.filter((id, idx) => idx === 0 || Boolean(userProg[order[idx - 1]]));
+      return {
+        status: "active",
+        completed_chapters: completed,
+        unlocked_chapters: unlocked,
+        total_chapters: order.length,
+        completion_percent: Math.round((completed.length / order.length) * 100)
+      };
+    };
+
+    const writingMod = buildMod("writing");
+    const speakingMod = buildMod("speaking");
+
     const allSubs = load(STORE_SUBS, {});
     const subs = (allSubs[user.username] || []).slice().sort((a, b) => b.id - a.id);
 
@@ -493,29 +512,34 @@ ${essayText}
     if (subs.length) {
       avgOverall = Math.round((subs.reduce((a, s) => a + s.overall_band, 0) / subs.length) * 100) / 100;
       bestOverall = Math.max(...subs.map((s) => s.overall_band));
-      avgC1 = Math.round((subs.reduce((a, s) => a + s.c1_band, 0) / subs.length) * 10) / 10;
-      avgCC = Math.round((subs.reduce((a, s) => a + s.cc_band, 0) / subs.length) * 10) / 10;
-      avgLR = Math.round((subs.reduce((a, s) => a + s.lr_band, 0) / subs.length) * 10) / 10;
-      avgGRA = Math.round((subs.reduce((a, s) => a + s.gra_band, 0) / subs.length) * 10) / 10;
+      const wSubs = subs.filter((s) => (s.module_id || "writing") === "writing");
+      if (wSubs.length) {
+        avgC1 = Math.round((wSubs.reduce((a, s) => a + s.c1_band, 0) / wSubs.length) * 10) / 10;
+        avgCC = Math.round((wSubs.reduce((a, s) => a + s.cc_band, 0) / wSubs.length) * 10) / 10;
+        avgLR = Math.round((wSubs.reduce((a, s) => a + s.lr_band, 0) / wSubs.length) * 10) / 10;
+        avgGRA = Math.round((wSubs.reduce((a, s) => a + s.gra_band, 0) / wSubs.length) * 10) / 10;
+      } else {
+        avgC1 = Math.round((subs.reduce((a, s) => a + (s.c1_band || 0), 0) / subs.length) * 10) / 10;
+        avgCC = Math.round((subs.reduce((a, s) => a + (s.cc_band || 0), 0) / subs.length) * 10) / 10;
+        avgLR = Math.round((subs.reduce((a, s) => a + (s.lr_band || 0), 0) / subs.length) * 10) / 10;
+        avgGRA = Math.round((subs.reduce((a, s) => a + (s.gra_band || 0), 0) / subs.length) * 10) / 10;
+      }
       uniqueDone = new Set(subs.map((s) => s.task_id)).size;
     }
+
+    const totalPractice = (window.IELTS_WRITING_MODULE?.practiceTasks || []).length +
+      ((window.IELTS_SPEAKING_MODULE?.practiceSets || []).length * 3);
 
     return {
       user: { username: user.username, full_name: user.full_name, target_band: user.target_band },
       modules: {
-        writing: {
-          completed_chapters: Object.keys(completedMap),
-          completed_timestamps: completedMap,
-          unlocked_chapters: unlocked,
-          total_chapters: CHAPTER_ORDER.length,
-          completion_percent: Math.round((Object.keys(completedMap).length / CHAPTER_ORDER.length) * 100)
-        },
-        speaking: { status: "coming_soon", completed_chapters: [], unlocked_chapters: [], total_chapters: 0, completion_percent: 0 }
+        writing: writingMod,
+        speaking: speakingMod
       },
       stats: {
         total_submissions: subs.length,
         unique_tasks_completed: uniqueDone,
-        total_practice_tasks: (window.IELTS_WRITING_MODULE?.practiceTasks || []).length,
+        total_practice_tasks: totalPractice,
         avg_overall_band: avgOverall,
         best_overall_band: bestOverall,
         criteria_averages: { TA_TR: avgC1, CC: avgCC, LR: avgLR, GRA: avgGRA }
@@ -593,18 +617,76 @@ ${essayText}
     }
 
     if (path === "/api/progress/complete") {
+      const modId = String(body.module_id || "writing");
+      const order = CHAPTER_ORDERS[modId];
+      if (!order) throw new Error("Modul tidak valid.");
       const chId = String(body.chapter_id || "");
-      const idx = CHAPTER_ORDER.indexOf(chId);
+      const idx = order.indexOf(chId);
       if (idx === -1) throw new Error("Bab tidak valid.");
       const allProg = load(STORE_PROGRESS, {});
       const userProg = allProg[user.username] || {};
-      if (idx > 0 && !userProg[CHAPTER_ORDER[idx - 1]]) {
+      if (idx > 0 && !userProg[order[idx - 1]]) {
         throw new Error("Selesaikan bab sebelumnya terlebih dahulu sebelum melanjutkan.");
       }
       userProg[chId] = userProg[chId] || new Date().toISOString();
       allProg[user.username] = userProg;
       save(STORE_PROGRESS, allProg);
       return buildProgressPayload(user);
+    }
+
+    if (path === "/api/speaking/submit") {
+      const setId = String(body.set_id || "");
+      const partNumber = Number(body.part_number || 1);
+      const transcript = String(body.transcript || "").trim();
+      const durationSec = Number(body.duration_seconds || 0);
+      const audioBase64 = body.audio_base64 || null;
+      const audioMime = body.audio_mime || null;
+      const avgConfidence = Number(body.avg_confidence || 0);
+      const apiKey = String(body.gemini_api_key || "").trim();
+
+      const set = (window.IELTS_SPEAKING_MODULE?.practiceSets || []).find((s) => s.id === setId);
+      if (!set) throw new Error("Practice Set Speaking tidak ditemukan.");
+      if (!transcript && !audioBase64) throw new Error("Rekam suara atau isi transkrip terlebih dahulu sebelum submit.");
+
+      const allProg = load(STORE_PROGRESS, {});
+      const userProg = allProg[user.username] || {};
+      if (!userProg.sp4) throw new Error("Selesaikan Speaking Chapter 1–4 terlebih dahulu untuk membuka Chapter 5.");
+
+      const feedback = await window.SpeakingEvaluator.evaluate({
+        set, partNumber, transcript, durationSec, audioBase64, audioMime, avgConfidence, apiKey
+      });
+
+      const cMap = Object.fromEntries(feedback.criteria.map((c) => [c.key, c.band]));
+      const allSubs = load(STORE_SUBS, {});
+      const userSubs = allSubs[user.username] || [];
+      const subId = Date.now();
+      userSubs.push({
+        id: subId,
+        module_id: "speaking",
+        task_id: `${set.id}-p${partNumber}`,
+        task_number: partNumber,
+        task_title: `Speaking Set ${set.number} (Part ${partNumber}) — ${set.title}`,
+        essay_text: transcript || "(Audio-only submission evaluated via Gemini Audio)",
+        word_count: feedback.word_count || 0,
+        duration_seconds: durationSec,
+        overall_band: feedback.overall_band,
+        c1_code: "FC",
+        c1_band: cMap.FC || 5,
+        cc_band: cMap.LR || 5,
+        lr_band: cMap.GRA || 5,
+        gra_band: cMap.PR || 5,
+        evaluator_mode: feedback.evaluator_mode,
+        feedback,
+        created_at: new Date().toISOString()
+      });
+      allSubs[user.username] = userSubs;
+      save(STORE_SUBS, allSubs);
+
+      userProg.sp5 = userProg.sp5 || new Date().toISOString();
+      allProg[user.username] = userProg;
+      save(STORE_PROGRESS, allProg);
+
+      return { submission_id: subId, feedback, progress: buildProgressPayload(user) };
     }
 
     if (path === "/api/practice/submit") {
