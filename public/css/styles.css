@@ -1484,3 +1484,136 @@ body {
   background: var(--navy);
   color: #fff;
 }
+
+/* ---------- READING QUESTION BLOCK FORMATTING ---------- */
+.rd-q-box {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+
+.rd-inst {
+  font-size: 0.86rem;
+  color: #334155;
+  margin-bottom: 6px;
+  line-height: 1.55;
+}
+
+.rd-nb {
+  background: var(--crimson-soft);
+  color: var(--crimson);
+  border-left: 3px solid var(--crimson);
+  padding: 6px 10px;
+  border-radius: 0 6px 6px 0;
+  font-size: 0.84rem;
+  font-weight: 700;
+  margin: 8px 0 10px;
+}
+
+.rd-subhead {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--navy);
+  margin: 12px 0 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.rd-q-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 11px 13px;
+  margin-bottom: 10px;
+}
+
+.rd-q-stem {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--navy);
+  line-height: 1.5;
+}
+
+.rd-q-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.rd-opt-list {
+  margin-top: 8px;
+  padding-left: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.rd-opt-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 0.86rem;
+  color: #1e293b;
+  line-height: 1.45;
+}
+
+.rd-opt-key {
+  font-weight: 800;
+  color: var(--purple);
+  min-width: 22px;
+  flex-shrink: 0;
+}
+
+.rd-q-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 7px 0;
+  border-bottom: 1px dashed #e2e8f0;
+  font-size: 0.88rem;
+  color: #1e293b;
+  line-height: 1.5;
+}
+
+.rd-q-row:last-child {
+  border-bottom: none;
+}
+
+.rd-ref-box {
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 8px 0 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.rd-legend-row {
+  display: flex;
+  gap: 10px;
+  font-size: 0.84rem;
+  margin: 3px 0;
+}
+
+.rd-legend-key {
+  font-weight: 800;
+  color: var(--crimson);
+  min-width: 84px;
+  flex-shrink: 0;
+}
