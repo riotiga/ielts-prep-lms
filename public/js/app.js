@@ -1460,6 +1460,123 @@
     `;
   }
 
+  function emphasizeIeltsKeywords(html) {
+    return html
+      .replace(/\b(NO MORE THAN [A-Z]+ WORDS(?: AND\/OR A NUMBER)?|ONE WORD ONLY)\b/g, "<strong>$1</strong>")
+      .replace(/\b(TRUE|FALSE|NOT GIVEN|YES|NO)\b/g, "<strong>$1</strong>")
+      .replace(/\b(Choose the correct letter, [A-Z, ]+ or [A-Z]\.|Write the correct (?:letter|number), [^.]+\.)/g, "<strong>$1</strong>")
+      .replace(/\b(\d+)\s+(\.{4,})/g, "<strong>$1</strong> <span style='color:#64748b;'>______</span>");
+  }
+
+  function formatReadingQuestionBlock(active) {
+    const lines = active.questionBlockLines || [];
+
+    // Structured Multiple Choice cards (Ex 1 & Ex 2)
+    if (active.qType === "mcq") {
+      const parts = [];
+      let currentQ = null;
+      const flushQ = () => {
+        if (!currentQ) return;
+        parts.push(`
+          <div class="rd-q-card">
+            <div class="rd-q-stem">
+              <span class="rd-q-num">${escapeHtml(currentQ.num)}</span>
+              <span>${escapeHtml(currentQ.stem)}</span>
+            </div>
+            <div class="rd-opt-list">
+              ${currentQ.opts.map((o) => `
+                <div class="rd-opt-row">
+                  <span class="rd-opt-key">${escapeHtml(o.key)}</span>
+                  <span>${escapeHtml(o.text)}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `);
+        currentQ = null;
+      };
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        const mQ = line.match(/^(\d+)\s+(.*)$/);
+        const mOpt = line.match(/^([A-D])\s{2,}(.*)$/);
+        if (mQ) {
+          flushQ();
+          currentQ = { num: mQ[1], stem: mQ[2], opts: [] };
+        } else if (mOpt && currentQ) {
+          currentQ.opts.push({ key: mOpt[1], text: mOpt[2] });
+        } else {
+          flushQ();
+          parts.push(`<div class="rd-inst">${emphasizeIeltsKeywords(escapeHtml(line))}</div>`);
+        }
+      }
+      flushQ();
+      return parts.join("");
+    }
+
+    // All other question types (Types 2–11): clean bold numbering, NB badges, boxed lists, bold keywords
+    const parts = [];
+    let refBuffer = [];
+    const flushRef = () => {
+      if (!refBuffer.length) return;
+      parts.push(`<div class="rd-ref-box">${refBuffer.join("")}</div>`);
+      refBuffer = [];
+    };
+
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (/^NB\b/i.test(line)) {
+        flushRef();
+        parts.push(`<div class="rd-nb">${escapeHtml(line)}</div>`);
+        continue;
+      }
+      if (line.startsWith("▸") || line === "Urban farming in Paris" || line === "The story behind the hunt for Charles II") {
+        flushRef();
+        parts.push(`<div class="rd-subhead">${escapeHtml(line)}</div>`);
+        continue;
+      }
+      const mLegend = line.match(/^(TRUE|FALSE|NOT GIVEN|YES|NO)\s{2,}(.+)$/);
+      if (mLegend) {
+        flushRef();
+        parts.push(`<div class="rd-legend-row"><span class="rd-legend-key">${escapeHtml(mLegend[1])}</span><span>${escapeHtml(mLegend[2])}</span></div>`);
+        continue;
+      }
+      // Two-column Phrase Bank line in Set 10: "A  military innovation   B  large reward"
+      const mTwoCol = line.match(/^([A-J])\s{2,}(.+?)\s{3,}([A-J])\s{2,}(.+)$/);
+      if (mTwoCol) {
+        refBuffer.push(`
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div class="rd-opt-row"><span class="rd-opt-key">${escapeHtml(mTwoCol[1])}</span><span>${escapeHtml(mTwoCol[2])}</span></div>
+            <div class="rd-opt-row"><span class="rd-opt-key">${escapeHtml(mTwoCol[3])}</span><span>${escapeHtml(mTwoCol[4])}</span></div>
+          </div>
+        `);
+        continue;
+      }
+      // Roman numeral or lettered list item (Matching Headings / Features / Endings)
+      const mRefItem = line.match(/^([ivx]+|[A-J])\s{2,}(.+)$/);
+      if (mRefItem) {
+        refBuffer.push(`<div class="rd-opt-row"><span class="rd-opt-key">${escapeHtml(mRefItem[1])}</span><span>${escapeHtml(mRefItem[2])}</span></div>`);
+        continue;
+      }
+      // Numbered question item "1   Polar bears..."
+      const mQ = line.match(/^(\d+)\s+(.+)$/);
+      if (mQ) {
+        flushRef();
+        parts.push(`
+          <div class="rd-q-row">
+            <span class="rd-q-num">${escapeHtml(mQ[1])}</span>
+            <span>${emphasizeIeltsKeywords(escapeHtml(mQ[2]))}</span>
+          </div>
+        `);
+        continue;
+      }
+      flushRef();
+      parts.push(`<div class="rd-inst">${emphasizeIeltsKeywords(escapeHtml(line))}</div>`);
+    }
+    flushRef();
+    return parts.join("");
+  }
+
   function renderReadingChapter4Studio() {
     const passages = window.IELTS_READING_PASSAGES || [];
     const active = passages.find((p) => p.id === state.selectedReadingSetId) || passages[0];
@@ -1528,10 +1645,10 @@
 
           <div class="card" style="border-radius:0 0 10px 10px; border-top:none;">
             ${active.diagram ? `<div class="figure-box" style="margin-top:0;"><img src="${active.diagram}" alt="Diagram for Question Type 10" /></div>` : ""}
-            <div style="background:#f8fafc; border:1px solid var(--border); border-radius:9px; padding:12px 14px; margin-bottom:14px; max-height:300px; overflow-y:auto;">
-              ${active.questionBlockLines.map((line) => `<p style="font-size:0.86rem; margin-bottom:6px; color:#1e293b;">${escapeHtml(line)}</p>`).join("")}
+            <div class="rd-q-box">
+              ${formatReadingQuestionBlock(active)}
             </div>
-            <div style="font-size:0.82rem; font-weight:800; color:var(--navy); margin-bottom:8px;">Isi Jawaban Anda:</div>
+            <div style="font-size:0.84rem; font-weight:800; color:var(--navy); margin-bottom:8px;">Isi Jawaban Anda:</div>
             <div style="display:flex; flex-direction:column; gap:7px; margin-bottom:14px;">
               ${inputsHtml}
             </div>
