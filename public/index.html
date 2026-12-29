@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IELTS Preparation LMS — Writing &amp; Speaking</title>
+  <title>IELTS Preparation LMS — Reading, Writing &amp; Speaking</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -116,6 +116,15 @@
 
         <div class="nav-section-label">MODUL MATERI</div>
         <div class="nav-module-group">
+          <button class="nav-item" data-nav="reading-overview">
+            <span class="nav-icon">📖</span>
+            <span>Reading Module</span>
+            <span id="sidebar-reading-pct" class="nav-badge">0%</span>
+          </button>
+          <div id="sidebar-reading-chapters" class="sidebar-subnav"></div>
+        </div>
+
+        <div class="nav-module-group">
           <button class="nav-item" data-nav="writing-overview">
             <span class="nav-icon">✍️</span>
             <span>Writing Module</span>
@@ -208,11 +217,14 @@
   <div id="toast" class="toast hidden"></div>
 
   <script src="js/data/band_descriptors.js"></script>
+  <script src="js/data/reading_module.js"></script>
+  <script src="js/data/reading_passages.js"></script>
   <script src="js/data/writing_module.js"></script>
   <script src="js/data/speaking_module.js"></script>
   <script src="js/speaking_evaluator.js"></script>
   <script src="js/local_backend.js"></script>
   <script src="js/charts.js"></script>
+  <script src="js/reading_renderer.js"></script>
   <script src="js/chapters_renderer.js"></script>
   <script src="js/speaking_renderer.js"></script>
   <script src="js/i18n_id.js"></script>
