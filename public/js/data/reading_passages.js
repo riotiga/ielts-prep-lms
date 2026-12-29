@@ -1,4 +1,4 @@
-// Auto-extracted from IELTS_Reading_Test_Student_Module.docx (12 authentic passages, 64 questions)
+// Auto-extracted & cleanly renumbered from IELTS_Reading_Test_Student_Module.docx (12 passages, 64 questions)
 window.IELTS_READING_PASSAGES = [
   {
     "id": "rd-s1",
@@ -31,23 +31,23 @@ window.IELTS_READING_PASSAGES = [
     ],
     "questionBlockLines": [
       "Choose the correct letter, A, B, C or D.",
-      "Write the correct letter in boxes 27–30 on your answer sheet.",
-      "27   The first paragraph tells us about",
+      "Write the correct letter in boxes 1–4 on your answer sheet.",
+      "1   The first paragraph tells us about",
       "A  the kinds of jobs that will be most affected by the growth of AI.",
       "B  the extent to which AI will alter the nature of the work that people do.",
       "C  the proportion of the world's labour force who will have jobs in AI in the future.",
       "D  the difference between ways that embodied and disembodied AI will impact on workers.",
-      "28   According to the second paragraph, what is Stella Pachidi's view of the 'knowledge economy'?",
+      "2   According to the second paragraph, what is Stella Pachidi's view of the 'knowledge economy'?",
       "A  It is having an influence on the number of jobs available.",
       "B  It is changing people's attitudes towards their occupations.",
       "C  It is the main reason why the production sector is declining.",
       "D  It is a key factor driving current developments in the workplace.",
-      "29   What did Pachidi observe at the telecommunications company?",
+      "3   What did Pachidi observe at the telecommunications company?",
       "A  staff disagreeing with the recommendations of AI",
       "B  staff feeling resentful about the intrusion of AI in their work",
       "C  staff making sure that AI produces the results that they want",
       "D  staff allowing AI to carry out tasks they ought to do themselves",
-      "30   In his recently published research, Ewan McGaughey",
+      "4   In his recently published research, Ewan McGaughey",
       "A  challenges the idea that redundancy is a negative thing.",
       "B  shows the profound effect of mass unemployment on society.",
       "C  highlights some differences between past and future job losses.",
@@ -55,7 +55,7 @@ window.IELTS_READING_PASSAGES = [
     ],
     "questions": [
       {
-        "qNum": "27",
+        "qNum": "1",
         "officialAnswer": "B",
         "accepted": [
           "b"
@@ -63,7 +63,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph 1] The opening paragraph states that 3–14% of the global workforce will need to change occupations within 10–15 years and that all workers must adapt as jobs evolve alongside AI-driven machines. This shows the scale to which AI will transform the nature of work. Option A is wrong because specific job types are not listed here; Option C distorts 'switch to a different occupation' into 'working in AI'; Option D only defines embodied and disembodied AI without comparing their impacts on workers."
       },
       {
-        "qNum": "28",
+        "qNum": "2",
         "officialAnswer": "D",
         "accepted": [
           "d"
@@ -71,7 +71,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph 2] Dr Stella Pachidi explains that 'some of the most fundamental changes are happening as a result of the algorithmication of jobs that are dependent on data rather than on production – the so-called knowledge economy.' Thus, the knowledge economy is a primary driver of current workplace changes. Options A, B, and C are not supported: she does not discuss job numbers, worker attitudes, or a decline in the production sector in this paragraph."
       },
       {
-        "qNum": "29",
+        "qNum": "3",
         "officialAnswer": "C",
         "accepted": [
           "c"
@@ -79,7 +79,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph 7] Pachidi and her colleagues observed staff 'developing strategies to make the algorithm work to their own advantage', specifically feeding the algorithm false data so they could reach their sales targets. This matches 'making sure that AI produces the results that they want'. While paragraph 6 notes dependence on the algorithm, it does not report staff disagreeing with AI recommendations (A), expressing resentment (B), or shirking their own duties (D)."
       },
       {
-        "qNum": "30",
+        "qNum": "4",
         "officialAnswer": "D",
         "accepted": [
           "d"
@@ -112,33 +112,33 @@ window.IELTS_READING_PASSAGES = [
     ],
     "questionBlockLines": [
       "Choose the correct letter, A, B, C or D.",
-      "Write the correct letter in boxes 27–32 on your answer sheet.",
-      "27   The writer refers to visitors to New York to illustrate the point that",
+      "Write the correct letter in boxes 1–6 on your answer sheet.",
+      "1   The writer refers to visitors to New York to illustrate the point that",
       "A  exploration is an intrinsic element of being human.",
       "B  most people are enthusiastic about exploring.",
       "C  exploration can lead to surprising results.",
       "D  most people find exploration daunting.",
-      "28   According to the second paragraph, what is the writer's view of explorers?",
+      "2   According to the second paragraph, what is the writer's view of explorers?",
       "A  Their discoveries have brought both benefits and disadvantages.",
       "B  Their main value is in teaching others.",
       "C  They act on an urge that is common to everyone.",
       "D  They tend to be more attracted to certain professions than to others.",
-      "29   The writer refers to a description of Egdon Heath to suggest that",
+      "3   The writer refers to a description of Egdon Heath to suggest that",
       "A  Hardy was writing about his own experience of exploration.",
       "B  Hardy was mistaken about the nature of exploration.",
       "C  Hardy's aim was to investigate people's emotional states.",
       "D  Hardy's aim was to show the attraction of isolation.",
-      "30   In the fourth paragraph, the writer refers to 'a golden age' to suggest that",
+      "4   In the fourth paragraph, the writer refers to 'a golden age' to suggest that",
       "A  the amount of useful information produced by exploration has decreased.",
       "B  fewer people are interested in exploring than in the 19th century.",
       "C  recent developments have made exploration less exciting.",
       "D  we are wrong to think that exploration is no longer necessary.",
-      "31   In the sixth paragraph, when discussing the definition of exploration, the writer argues that",
+      "5   In the sixth paragraph, when discussing the definition of exploration, the writer argues that",
       "A  people tend to relate exploration to their own professional interests.",
       "B  certain people are likely to misunderstand the nature of exploration.",
       "C  the generally accepted definition has changed over time.",
       "D  historians and scientists have more valid definitions than the general public.",
-      "32   In the last paragraph, the writer explains that he is interested in",
+      "6   In the last paragraph, the writer explains that he is interested in",
       "A  how someone's personality is reflected in their choice of places to visit.",
       "B  the human ability to cast new light on places that may be familiar.",
       "C  how travel writing has evolved to meet changing demands.",
@@ -146,7 +146,7 @@ window.IELTS_READING_PASSAGES = [
     ],
     "questions": [
       {
-        "qNum": "27",
+        "qNum": "1",
         "officialAnswer": "A",
         "accepted": [
           "a"
@@ -154,7 +154,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph 1] The writer opens with 'We are all explorers. Our desire to discover... is part of what makes us human' and cites both the nomadic Penan in Borneo and 'a visitor [negotiating] the subways of New York' as everyday examples of this built-in ('intrinsic') questing instinct. The passage does not suggest that most people feel enthusiastic (B), surprised (C), or daunted (D) by exploration."
       },
       {
-        "qNum": "28",
+        "qNum": "2",
         "officialAnswer": "C",
         "accepted": [
           "c"
@@ -162,7 +162,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph 2] Although society often views explorers as a 'peculiar breed' inclined to take risks, the writer stresses that 'we all have this enquiring instinct, even today' and that boundaries are tested across many professions. Explorers therefore act on a universal human drive. Pros and cons of discoveries (A), teaching others (B), and attraction to certain professions over others (D) are not claimed."
       },
       {
-        "qNum": "29",
+        "qNum": "3",
         "officialAnswer": "C",
         "accepted": [
           "c"
@@ -170,7 +170,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph 3] The writer notes that Thomas Hardy used the fictional landscape of Egdon Heath 'to suggest the desires and fears of his characters', delving into universal human emotions. Hardy was not writing about his own travels (A), was not criticised as mistaken (B), and did not use the heath merely to highlight the appeal of isolation (D)."
       },
       {
-        "qNum": "30",
+        "qNum": "4",
         "officialAnswer": "D",
         "accepted": [
           "d"
@@ -178,7 +178,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph 4] The writer argues that associating exploration with a 19th-century 'golden age' creates the false impression that discovery is declining, whereas in reality humanity has studied only 5% of known species, barely mapped the ocean floors, and understands only 10% of the human brain. Thus, believing exploration is no longer needed is wrong. Options A, B, and C misread the writer's point."
       },
       {
-        "qNum": "31",
+        "qNum": "5",
         "officialAnswer": "A",
         "accepted": [
           "a"
@@ -186,7 +186,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph 6] The writer states that 'Each definition is slightly different – and tends to reflect the field of endeavour of each pioneer', noting that historians place exploration in the past whereas scientists place it in the present. People therefore frame exploration through their own professional lens. The writer does not claim people misunderstand it (B), that one accepted definition shifted over time (C), or that experts' definitions are superior to the public's (D)."
       },
       {
-        "qNum": "32",
+        "qNum": "6",
         "officialAnswer": "B",
         "accepted": [
           "b"
@@ -317,20 +317,20 @@ window.IELTS_READING_PASSAGES = [
     ],
     "questionBlockLines": [
       "Do the following statements agree with the claims of the writer in Reading Passage 2?",
-      "In boxes 21–26 on your answer sheet, write:",
+      "In boxes 1–6 on your answer sheet, write:",
       "YES         if the statement agrees with the claims of the writer",
       "NO          if the statement contradicts the claims of the writer",
       "NOT GIVEN   if it is impossible to say what the writer thinks about this",
-      "21  It is possible that using antibacterial products in the home fails to have the desired effect.",
-      "22  It is a good idea to ensure that children come into contact with as few bacteria as possible.",
-      "23  Yong's book contains more case studies than are necessary.",
-      "24  The case study about bacteria that prevent squid from being attacked may have limited appeal.",
-      "25  Efforts to control dengue fever have been surprisingly successful.",
-      "26  Microbes that reduce the risk of infection have already been put inside the walls of some hospital wards."
+      "1  It is possible that using antibacterial products in the home fails to have the desired effect.",
+      "2  It is a good idea to ensure that children come into contact with as few bacteria as possible.",
+      "3  Yong's book contains more case studies than are necessary.",
+      "4  The case study about bacteria that prevent squid from being attacked may have limited appeal.",
+      "5  Efforts to control dengue fever have been surprisingly successful.",
+      "6  Microbes that reduce the risk of infection have already been put inside the walls of some hospital wards."
     ],
     "questions": [
       {
-        "qNum": "21",
+        "qNum": "1",
         "officialAnswer": "YES",
         "accepted": [
           "yes"
@@ -338,7 +338,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph 8] The reviewer reports studies indicating that excessive use of household detergents and antibacterial products 'actually destroys the microbes that normally keep the more dangerous germs at bay.' Because antibacterial products are intended to protect against harmful germs, destroying the protective microbes means they may fail to achieve their desired effect."
       },
       {
-        "qNum": "22",
+        "qNum": "2",
         "officialAnswer": "NO",
         "accepted": [
           "no"
@@ -346,7 +346,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraphs 7–8] The writer warns that our 'obsession with hygiene' disrupts bacterial balance and cites research showing that keeping a dog gives children 'early exposure to a diverse range of bacteria, which may help protect them against allergies later.' Keeping children away from as many bacteria as possible directly contradicts this claim."
       },
       {
-        "qNum": "23",
+        "qNum": "3",
         "officialAnswer": "NOT GIVEN",
         "accepted": [
           "ng",
@@ -355,7 +355,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph 9] Paragraph 9 discusses a few of Ed Yong's case studies (frogs, luminescent squid, dengue-blocking mosquitoes), but the reviewer never comments on the total quantity of case studies or suggests there are more than needed."
       },
       {
-        "qNum": "24",
+        "qNum": "4",
         "officialAnswer": "YES",
         "accepted": [
           "yes"
@@ -363,7 +363,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph 9] Paragraph 9 introduces the frog fungus and then writes: 'Among the less appealing case studies is one about a fungus... Another is about squid that carry luminescent bacteria that protect them against predators.' Describing the squid example as one of the 'less appealing case studies' directly supports 'may have limited appeal'."
       },
       {
-        "qNum": "25",
+        "qNum": "5",
         "officialAnswer": "NOT GIVEN",
         "accepted": [
           "ng",
@@ -372,7 +372,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph 9] The passage notes that 'in an attempt to stop mosquitoes spreading dengue fever... mosquitoes are being loaded with a bacterium to block the disease.' It states only that this effort is underway, giving no judgement on how successful or surprising the results have been."
       },
       {
-        "qNum": "26",
+        "qNum": "6",
         "officialAnswer": "NO",
         "accepted": [
           "no"
@@ -411,18 +411,18 @@ window.IELTS_READING_PASSAGES = [
     "questionBlockLines": [
       "Reading Passage 3 has eight paragraphs, A–H.",
       "Which paragraph contains the following information?",
-      "Write the correct letter, A–H, in boxes 27–32 on your answer sheet.",
+      "Write the correct letter, A–H, in boxes 1–6 on your answer sheet.",
       "NB  You may use any letter more than once.",
-      "27  a reference to earlier examples of blindfold chess",
-      "28  an outline of what blindfold chess involves",
-      "29  a claim that Gareyev's skill is limited to chess",
-      "30  why Gareyev's skill is of interest to scientists",
-      "31  an outline of Gareyev's priorities",
-      "32  a reason why the last part of a game may be difficult"
+      "1  a reference to earlier examples of blindfold chess",
+      "2  an outline of what blindfold chess involves",
+      "3  a claim that Gareyev's skill is limited to chess",
+      "4  why Gareyev's skill is of interest to scientists",
+      "5  an outline of Gareyev's priorities",
+      "6  a reason why the last part of a game may be difficult"
     ],
     "questions": [
       {
-        "qNum": "27",
+        "qNum": "1",
         "officialAnswer": "D",
         "accepted": [
           "d"
@@ -430,7 +430,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph D] Paragraph D provides historical precedents for blindfold chess: 'displays of the feat go back centuries', citing the first recorded European game in 13th-century Florence and Argentinian grandmaster Miguel Najdorf's 45 simultaneous blindfold games in 1947."
       },
       {
-        "qNum": "28",
+        "qNum": "2",
         "officialAnswer": "E",
         "accepted": [
           "e"
@@ -438,7 +438,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph E] Paragraph E explains the mental process required in simultaneous blindfold chess: running through moves mentally, recognising piece patterns, and ensuring every piece's position on each board is 'memorised, ... recalled faithfully when needed, updated with each player's moves, and then reliably stored again'."
       },
       {
-        "qNum": "29",
+        "qNum": "3",
         "officialAnswer": "F",
         "accepted": [
           "f"
@@ -446,7 +446,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph F] After Gareyev performed average scores on standard memory tests, researcher Jesse Rissman stated: 'We didn't find anything other than playing chess that he seems to be supremely gifted at.' This directly matches the claim that his exceptional skill is confined to chess."
       },
       {
-        "qNum": "30",
+        "qNum": "4",
         "officialAnswer": "B",
         "accepted": [
           "b"
@@ -454,7 +454,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph B] Paragraph B explains why scientists invited him for testing: 'In the hope of understanding how he and others like him can perform such mental feats, researchers at the University of California in Los Angeles (UCLA) called him in for tests', highlighting his astonishing ability to keep so many games active simultaneously."
       },
       {
-        "qNum": "31",
+        "qNum": "5",
         "officialAnswer": "H",
         "accepted": [
           "h"
@@ -462,7 +462,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph H] Paragraph H outlines what matters most and least to Gareyev: 'I don't worry too much about the winning percentage... The most important part of blindfold chess for me is that I have found the one thing that I can fully dedicate myself to.'"
       },
       {
-        "qNum": "32",
+        "qNum": "6",
         "officialAnswer": "E",
         "accepted": [
           "e"
@@ -501,7 +501,7 @@ window.IELTS_READING_PASSAGES = [
     "questionBlockLines": [
       "Reading Passage 2 has seven paragraphs, A–G.",
       "Choose the correct heading for each paragraph from the list of headings below.",
-      "Write the correct number, i–ix, in boxes 14–20 on your answer sheet.",
+      "Write the correct number, i–ix, in boxes 1–7 on your answer sheet.",
       "▸ List of Headings",
       "i    The areas and artefacts within the pyramid itself",
       "ii   A difficult task for those involved",
@@ -512,17 +512,17 @@ window.IELTS_READING_PASSAGES = [
       "vii  An idea for changing the design of burial structures",
       "viii An incredible experience despite the few remains",
       "ix   The answers to some unexpected questions",
-      "14  Paragraph A",
-      "15  Paragraph B",
-      "16  Paragraph C",
-      "17  Paragraph D",
-      "18  Paragraph E",
-      "19  Paragraph F",
-      "20  Paragraph G"
+      "1  Paragraph A",
+      "2  Paragraph B",
+      "3  Paragraph C",
+      "4  Paragraph D",
+      "5  Paragraph E",
+      "6  Paragraph F",
+      "7  Paragraph G"
     ],
     "questions": [
       {
-        "qNum": "14",
+        "qNum": "1",
         "officialAnswer": "iv",
         "accepted": [
           "iv"
@@ -530,7 +530,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph A] Heading iv ('A single certainty among other less definite facts'): Paragraph A notes that the evolution of pyramids 'has been written and argued about for centuries', yet insists 'there is no question that, as far as Egypt is concerned, it began with one monument... the Step Pyramid of Djoser at Saqqara.'"
       },
       {
-        "qNum": "15",
+        "qNum": "2",
         "officialAnswer": "vii",
         "accepted": [
           "vii"
@@ -538,7 +538,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph B] Heading vii ('An idea for changing the design of burial structures'): Previously, tombs were flat rectangular clay-brick structures. Djoser's official Imhotep conceived the new design of a taller stone tomb formed by stacking progressively smaller stone slabs into a Step Pyramid."
       },
       {
-        "qNum": "16",
+        "qNum": "3",
         "officialAnswer": "ii",
         "accepted": [
           "ii"
@@ -546,7 +546,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph C] Heading ii ('A difficult task for those involved'): Paragraph C focuses on the engineering challenges—many construction stages, 'much experimentation', 'several plans', and 'the weight of the enormous mass was a challenge for the builders', who had to angle stones inward to stop collapse."
       },
       {
-        "qNum": "17",
+        "qNum": "4",
         "officialAnswer": "v",
         "accepted": [
           "v"
@@ -554,7 +554,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph D] Heading v ('An overview of the external buildings and areas'): Paragraph D surveys the surrounding 16-hectare complex outside the pyramid itself—including its temple, courtyards, shrines, priests' quarters, 10.5-metre wall with 13 false doors, and 750-metre trench."
       },
       {
-        "qNum": "18",
+        "qNum": "5",
         "officialAnswer": "i",
         "accepted": [
           "i"
@@ -562,7 +562,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph E] Heading i ('The areas and artefacts within the pyramid itself'): Paragraph E moves inside the structure, describing the subterranean burial chamber, the maze of tunnels and storerooms, and the 40,000 inscribed stone vessels found within."
       },
       {
-        "qNum": "19",
+        "qNum": "6",
         "officialAnswer": "viii",
         "accepted": [
           "viii"
@@ -570,7 +570,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph F] Heading viii ('An incredible experience despite the few remains'): Although ancient grave robbers stole Djoser's body and almost all valuables, leaving only a few overlooked items, 'there was enough left throughout the pyramid and its complex, however, to astonish and amaze the archaeologists who excavated it.'"
       },
       {
-        "qNum": "20",
+        "qNum": "7",
         "officialAnswer": "vi",
         "accepted": [
           "vi"
@@ -600,14 +600,14 @@ window.IELTS_READING_PASSAGES = [
       "F   While the prospect of bringing extinct animals back to life might capture imaginations, it is, of course, far easier to try to save an existing species which is merely threatened with extinction. 'Many of the technologies that people have in mind when they think about de-extinction can be used as a form of \"genetic rescue\",' explains Shapiro. She prefers to focus the debate on how this emerging technology could be used to fully understand why various species went extinct in the first place, and therefore how we could use it to make genetic modifications which could prevent mass extinctions in the future. 'I would also say there's an incredible moral hazard to not do anything at all,' she continues. 'We know that what we are doing today is not enough, and we have to be willing to take some calculated and measured risks.'"
     ],
     "questionBlockLines": [
-      "Look at the following statements (Questions 23–26) and the list of people below.",
+      "Look at the following statements (Questions 1–4) and the list of people below.",
       "Match each statement with the correct person, A, B or C.",
-      "Write the correct letter, A, B or C, in boxes 23–26 on your answer sheet.",
+      "Write the correct letter, A, B or C, in boxes 1–4 on your answer sheet.",
       "NB  You may use any letter more than once.",
-      "23  Reintroducing an extinct species to its original habitat could improve the health of a particular species living there.",
-      "24  It is important to concentrate on the causes of an animal's extinction.",
-      "25  A species brought back from extinction could have an important beneficial impact on the vegetation of its habitat.",
-      "26  Our current efforts at preserving biodiversity are insufficient.",
+      "1  Reintroducing an extinct species to its original habitat could improve the health of a particular species living there.",
+      "2  It is important to concentrate on the causes of an animal's extinction.",
+      "3  A species brought back from extinction could have an important beneficial impact on the vegetation of its habitat.",
+      "4  Our current efforts at preserving biodiversity are insufficient.",
       "▸ List of People",
       "A    Ben Novak",
       "B    Michael Archer",
@@ -615,7 +615,7 @@ window.IELTS_READING_PASSAGES = [
     ],
     "questions": [
       {
-        "qNum": "23",
+        "qNum": "1",
         "officialAnswer": "B",
         "accepted": [
           "b"
@@ -623,7 +623,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph B (Michael Archer)] Michael Archer explains that returning the extinct thylacine to Tasmania would have prevented the spread of a 'dangerously debilitating' contagious facial tumour cancer threatening Tasmanian devils—improving the health of a surviving local species."
       },
       {
-        "qNum": "24",
+        "qNum": "2",
         "officialAnswer": "C",
         "accepted": [
           "c"
@@ -631,7 +631,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph F (Beth Shapiro)] Beth Shapiro prefers to focus on how emerging genetic technology 'could be used to fully understand why various species went extinct in the first place'—directly matching 'concentrate on the causes of an animal's extinction'."
       },
       {
-        "qNum": "25",
+        "qNum": "3",
         "officialAnswer": "A",
         "accepted": [
           "a"
@@ -639,7 +639,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph D (Ben Novak)] Ben Novak explains that eastern US forests became stagnant after passenger pigeons disappeared because their dense nesting had previously disturbed trees and triggered forest regrowth. Reintroducing a hybridised pigeon could restore this disturbance and help forest vegetation regenerate."
       },
       {
-        "qNum": "26",
+        "qNum": "4",
         "officialAnswer": "C",
         "accepted": [
           "c"
@@ -679,12 +679,12 @@ window.IELTS_READING_PASSAGES = [
     ],
     "questionBlockLines": [
       "Complete each sentence with the correct ending, A–F, below.",
-      "Write the correct letter, A–F, in boxes 27–31 on your answer sheet.",
-      "27  In fairy tales, details of the plot",
-      "28  Tehrani rejects the idea that the useful lessons for life in fairy tales",
-      "29  Various theories about the social significance of fairy tales",
-      "30  Insights into the development of fairy tales",
-      "31  All the fairy tales analysed by Tehrani",
+      "Write the correct letter, A–F, in boxes 1–5 on your answer sheet.",
+      "1  In fairy tales, details of the plot",
+      "2  Tehrani rejects the idea that the useful lessons for life in fairy tales",
+      "3  Various theories about the social significance of fairy tales",
+      "4  Insights into the development of fairy tales",
+      "5  All the fairy tales analysed by Tehrani",
       "▸ Sentence Endings",
       "A    may be provided through methods used in biological research.",
       "B    are the reason for their survival.",
@@ -695,7 +695,7 @@ window.IELTS_READING_PASSAGES = [
     ],
     "questions": [
       {
-        "qNum": "27",
+        "qNum": "1",
         "officialAnswer": "C",
         "accepted": [
           "c"
@@ -703,7 +703,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph 1] Ending C ('show considerable global variation'): Paragraph 1 states that 'the same story often takes a variety of forms in different parts of the world', illustrating how endings of Little Red Riding Hood differ across regions (swallowed vs. locked in a cupboard; self-rescue vs. hunter/woodcutter)."
       },
       {
-        "qNum": "28",
+        "qNum": "2",
         "officialAnswer": "B",
         "accepted": [
           "b"
@@ -711,7 +711,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraphs 2 & 7] Ending B ('are the reason for their survival'): Paragraph 2 notes the popular belief that fairy tales endure because of survival-relevant cautionary lessons, then states 'But his research suggests otherwise.' Paragraph 7 confirms cautionary elements were no better preserved than trivial details—so useful life lessons do not explain survival."
       },
       {
-        "qNum": "29",
+        "qNum": "3",
         "officialAnswer": "F",
         "accepted": [
           "f"
@@ -719,7 +719,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph 2] Ending F ('have been developed without factual basis'): Tehrani points out 'we have this huge gap in our knowledge about the history and prehistory of storytelling', and the text adds: 'That hasn't stopped anthropologists, folklorists and other academics devising theories to explain the importance of fairy tales in human society.'"
       },
       {
-        "qNum": "30",
+        "qNum": "4",
         "officialAnswer": "A",
         "accepted": [
           "a"
@@ -727,7 +727,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph 3] Ending A ('may be provided through methods used in biological research'): Paragraph 3 explains that Tehrani borrowed 'phylogenetic analysis'—a method used by evolutionary biologists to trace relationships among living organisms—to investigate how fairy tales evolved."
       },
       {
-        "qNum": "31",
+        "qNum": "5",
         "officialAnswer": "E",
         "accepted": [
           "e"
@@ -824,7 +824,7 @@ window.IELTS_READING_PASSAGES = [
     ],
     "questionBlockLines": [
       "Complete the summary using the list of phrases, A–J, below.",
-      "Write the correct letter, A–J, in boxes 27–31 on your answer sheet.",
+      "Write the correct letter, A–J, in boxes 1–5 on your answer sheet.",
       "The story behind the hunt for Charles II",
       "Charles II's father was executed by the Parliamentarian forces in 1649. Charles II then formed a 27 .............................. with the Scots, and in order to become King of Scots, he abandoned an important 28 .............................. that was held by his father and had contributed to his father's death. The opposing sides then met outside Worcester in 1651. The battle led to a 29 .............................. for the Parliamentarians and Charles had to flee for his life. A 30 .............................. was offered for Charles's capture, but after six weeks spent in hiding, he eventually managed to reach the 31 .............................. of continental Europe.",
       "▸ List of Phrases (A–J)",
@@ -836,7 +836,7 @@ window.IELTS_READING_PASSAGES = [
     ],
     "questions": [
       {
-        "qNum": "27",
+        "qNum": "1",
         "officialAnswer": "H (strategic alliance)",
         "accepted": [
           "h",
@@ -845,7 +845,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph 1] Paragraph 1 states that after his father's execution in 1649, Charles II 'did a deal with the Scots... in return for being crowned King of Scots.' Forming a political/military deal with the Scots is paraphrased by H ('strategic alliance')."
       },
       {
-        "qNum": "28",
+        "qNum": "2",
         "officialAnswer": "J (religious conviction)",
         "accepted": [
           "j",
@@ -854,7 +854,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph 1] To secure the Scottish deal, Charles II 'sacrificed one of the very principles his father had died for... accepting Presbyterianism as the national religion.' Accepting another national church abandoned a deeply held religious belief—paraphrased by J ('religious conviction')."
       },
       {
-        "qNum": "29",
+        "qNum": "3",
         "officialAnswer": "F (decisive victory)",
         "accepted": [
           "decisive victory",
@@ -863,7 +863,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph 1] Watch the perspective shift! The passage describes the Battle of Worcester from Charles II's side as a 'resounding defeat' ('comprehensively defeated... by the Parliamentary army'). From the Parliamentarians' perspective in the summary, that same outcome is a 'decisive victory' (F)."
       },
       {
-        "qNum": "30",
+        "qNum": "4",
         "officialAnswer": "B (large reward)",
         "accepted": [
           "b",
@@ -872,7 +872,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph 1] Following Worcester, the young king 'found himself the subject of a national manhunt, with a huge sum offered for his capture.' 'A huge sum offered' directly corresponds to B ('large reward')."
       },
       {
-        "qNum": "31",
+        "qNum": "5",
         "officialAnswer": "D (relative safety)",
         "accepted": [
           "d",
@@ -978,17 +978,17 @@ window.IELTS_READING_PASSAGES = [
     "questionBlockLines": [
       "Answer the questions below.",
       "Choose NO MORE THAN TWO WORDS from the passage for each answer.",
-      "Write your answers in boxes 8–13 on your answer sheet.",
-      "8   Before Perkin's discovery, with what group in society was the colour purple associated?",
-      "9   What potential did Perkin immediately understand that his new dye had?",
-      "10  What was the name finally used to refer to the first colour Perkin invented?",
-      "11  What was the name of the person Perkin consulted before setting up his own dye works?",
-      "12  In what country did Perkin's newly invented colour first become fashionable?",
-      "13  According to the passage, which disease is now being targeted by researchers using synthetic dyes?"
+      "Write your answers in boxes 1–6 on your answer sheet.",
+      "1   Before Perkin's discovery, with what group in society was the colour purple associated?",
+      "2   What potential did Perkin immediately understand that his new dye had?",
+      "3  What was the name finally used to refer to the first colour Perkin invented?",
+      "4  What was the name of the person Perkin consulted before setting up his own dye works?",
+      "5  In what country did Perkin's newly invented colour first become fashionable?",
+      "6  According to the passage, which disease is now being targeted by researchers using synthetic dyes?"
     ],
     "questions": [
       {
-        "qNum": "8",
+        "qNum": "1",
         "officialAnswer": "(THE/ONLY) RICH",
         "accepted": [
           "(the/only) rich",
@@ -999,7 +999,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph 6] Paragraph 6 notes that natural purple dye extracted from snails was 'so costly that in society at the time only the rich could afford it.' Answering 'the rich', 'only rich', or 'rich' respects the 'NO MORE THAN TWO WORDS' limit (note: writing 'only the rich' would be 3 words and lose the mark!)."
       },
       {
-        "qNum": "9",
+        "qNum": "2",
         "officialAnswer": "COMMERCIAL (POSSIBILITIES)",
         "accepted": [
           "commercial",
@@ -1009,7 +1009,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph 7] Paragraph 7 concludes: 'perhaps the most fascinating of all Perkin's reactions to his find was his nearly instant recognition that the new dye had commercial possibilities.' 'Nearly instant recognition' paraphrases 'immediately understand', giving 'commercial possibilities' (2 words) or 'commercial' (1 word)."
       },
       {
-        "qNum": "10",
+        "qNum": "3",
         "officialAnswer": "MAUVE (WAS/IS)",
         "accepted": [
           "mauve"
@@ -1017,7 +1017,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph 8] Although Perkin first called it Tyrian Purple (a classic distractor!), Paragraph 8 immediately clarifies: 'but it later became commonly known as mauve'. 'Later became commonly known as' matches 'finally used to refer to'."
       },
       {
-        "qNum": "11",
+        "qNum": "4",
         "officialAnswer": "(ROBERT) PULLAR",
         "accepted": [
           "(robert) pullar",
@@ -1027,7 +1027,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph 8] Paragraph 8 states that before leaving college and building his factory, Perkin 'asked advice of Scottish dye works owner Robert Pullar'. 'Asked advice of' paraphrases 'consulted', giving 'Robert Pullar' (2 words) or 'Pullar' (1 word)."
       },
       {
-        "qNum": "12",
+        "qNum": "5",
         "officialAnswer": "(IN) FRANCE",
         "accepted": [
           "(in) france",
@@ -1037,7 +1037,7 @@ window.IELTS_READING_PASSAGES = [
         "explanation": "[Paragraph 9] Paragraph 9 explains that Empress Eugénie of France adopted the shade first ('mauve was the necessary shade for all the fashionable ladies in that country'), and only afterwards did England's Queen Victoria make it fashionable in England. Thus the first country was 'France' (not England)."
       },
       {
-        "qNum": "13",
+        "qNum": "6",
         "officialAnswer": "MALARIA (IS)",
         "accepted": [
           "malaria"
