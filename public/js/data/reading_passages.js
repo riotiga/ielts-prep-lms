@@ -826,7 +826,7 @@ window.IELTS_READING_PASSAGES = [
       "Complete the summary using the list of phrases, A–J, below.",
       "Write the correct letter, A–J, in boxes 1–5 on your answer sheet.",
       "The story behind the hunt for Charles II",
-      "Charles II's father was executed by the Parliamentarian forces in 1649. Charles II then formed a 27 .............................. with the Scots, and in order to become King of Scots, he abandoned an important 28 .............................. that was held by his father and had contributed to his father's death. The opposing sides then met outside Worcester in 1651. The battle led to a 29 .............................. for the Parliamentarians and Charles had to flee for his life. A 30 .............................. was offered for Charles's capture, but after six weeks spent in hiding, he eventually managed to reach the 31 .............................. of continental Europe.",
+      "Charles II's father was executed by the Parliamentarian forces in 1649. Charles II then formed a 1 .......... with the Scots, and in order to become King of Scots, he abandoned an important 2 .......... that was held by his father and had contributed to his father's death. The opposing sides then met outside Worcester in 1651. The battle led to a 3 .......... for the Parliamentarians and Charles had to flee for his life. A 4 .......... was offered for Charles's capture, but after six weeks spent in hiding, he eventually managed to reach the 5 .......... of continental Europe.",
       "▸ List of Phrases (A–J)",
       "A  military innovation          B  large reward",
       "C  widespread conspiracy        D  relative safety",
