@@ -16,9 +16,11 @@
     },
     lastFeedback: null,
     lastSpeakingFeedback: null,
+    lastReadingResult: null,
     bdTask: "task1",
     bdShowAll: false,
     spShowAllBands: false,
+    selectedReadingSetId: "rd-s1",
     selectedSpeakingSetId: "sp-set1",
     selectedSpeakingPart: 1,
     recapFilter: "all",
@@ -230,8 +232,11 @@
 
   // --- Sidebar & Navigation ---
   function renderSidebar() {
+    const rd = state.progress.modules.reading || { completed_chapters: [], unlocked_chapters: ["rd1"], total_chapters: 4, completion_percent: 0 };
     const w = state.progress.modules.writing;
-    const sp = state.progress.modules.speaking || { completed_chapters: [], unlocked_chapters: ["sp1"], completion_percent: 0 };
+    const sp = state.progress.modules.speaking || { completed_chapters: [], unlocked_chapters: ["sp1"], total_chapters: 5, completion_percent: 0 };
+    const rdPctEl = $("#sidebar-reading-pct");
+    if (rdPctEl) rdPctEl.textContent = `${rd.completion_percent}%`;
     $("#sidebar-writing-pct").textContent = `${w.completion_percent}%`;
     const spPctEl = $("#sidebar-speaking-pct");
     if (spPctEl) spPctEl.textContent = `${sp.completion_percent}%`;
@@ -242,7 +247,7 @@
         const isDone = modProgress.completed_chapters.includes(ch.id);
         const isUnlocked = modProgress.unlocked_chapters.includes(ch.id);
         const isActive = state.currentView === `${moduleKey}:${ch.id}`;
-        const icon = isDone ? "✅" : isUnlocked ? (moduleKey === "speaking" ? "🎙️" : "📖") : "🔒";
+        const icon = isDone ? "✅" : isUnlocked ? (moduleKey === "speaking" ? "🎙️" : moduleKey === "reading" ? "📖" : "✍️") : "🔒";
         return `
           <button class="subnav-item ${isActive ? "active" : ""} ${isDone ? "completed" : ""} ${!isUnlocked ? "locked" : ""}"
             data-mod-nav="${moduleKey}:${ch.id}" ${!isUnlocked ? 'title="Selesaikan bab sebelumnya terlebih dahulu"' : ""}>
@@ -265,6 +270,7 @@
       });
     };
 
+    buildSubnav($("#sidebar-reading-chapters"), "reading", window.IELTS_READING_MODULE.chapters, rd);
     buildSubnav($("#sidebar-writing-chapters"), "writing", window.IELTS_WRITING_MODULE.chapters, w);
     buildSubnav($("#sidebar-speaking-chapters"), "speaking", window.IELTS_SPEAKING_MODULE.chapters, sp);
 
@@ -284,12 +290,21 @@
     if (view === "dashboard") {
       $("#topbar-breadcrumb").textContent = "Dashboard & Progress Peserta";
       renderDashboard();
+    } else if (view === "reading-overview") {
+      $("#topbar-breadcrumb").textContent = "Reading Module — Daftar Bab";
+      renderModuleOverview("reading");
     } else if (view === "writing-overview") {
       $("#topbar-breadcrumb").textContent = "Writing Module — Daftar Bab";
       renderModuleOverview("writing");
     } else if (view === "speaking-overview") {
       $("#topbar-breadcrumb").textContent = "Speaking Module — Daftar Bab";
       renderModuleOverview("speaking");
+    } else if (view.startsWith("reading:")) {
+      const chId = view.split(":")[1];
+      const ch = window.IELTS_READING_MODULE.chapters.find((c) => c.id === chId);
+      $("#topbar-breadcrumb").textContent = `Reading Module / Chapter ${ch.number}: ${ch.title}`;
+      if (chId === "rd4") renderReadingChapter4Studio();
+      else renderLessonView("reading", ch);
     } else if (view.startsWith("writing:")) {
       const chId = view.split(":")[1];
       const ch = window.IELTS_WRITING_MODULE.chapters.find((c) => c.id === chId);
@@ -308,6 +323,7 @@
 
   // --- View 1: Dashboard ---
   function renderDashboard() {
+    const rd = state.progress.modules.reading || { completed_chapters: [], unlocked_chapters: ["rd1"], total_chapters: 4, completion_percent: 0 };
     const w = state.progress.modules.writing;
     const sp = state.progress.modules.speaking || { completed_chapters: [], unlocked_chapters: ["sp1"], total_chapters: 5, completion_percent: 0 };
     const st = state.progress.stats;
@@ -316,22 +332,22 @@
       ? allSubs
       : allSubs.filter((s) => (s.module_id || "writing") === state.recapFilter);
 
-    const totalDone = w.completed_chapters.length + sp.completed_chapters.length;
-    const totalCh = w.total_chapters + sp.total_chapters;
+    const totalDone = rd.completed_chapters.length + w.completed_chapters.length + sp.completed_chapters.length;
+    const totalCh = rd.total_chapters + w.total_chapters + sp.total_chapters;
     const totalPct = Math.round((totalDone / Math.max(1, totalCh)) * 100);
 
-    const nextW = window.IELTS_WRITING_MODULE.chapters.find(
-      (c) => w.unlocked_chapters.includes(c.id) && !w.completed_chapters.includes(c.id)
-    ) || window.IELTS_WRITING_MODULE.chapters[window.IELTS_WRITING_MODULE.chapters.length - 1];
+    const nextRd = window.IELTS_READING_MODULE.chapters.find(
+      (c) => rd.unlocked_chapters.includes(c.id) && !rd.completed_chapters.includes(c.id)
+    ) || window.IELTS_READING_MODULE.chapters[window.IELTS_READING_MODULE.chapters.length - 1];
 
     $("#view-container").innerHTML = `
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; margin-bottom:20px;">
         <div>
           <h1 style="font-size:1.55rem; font-weight:800; color:var(--navy);">Selamat datang, ${escapeHtml(state.user.full_name)} 👋</h1>
-          <p class="muted-text">Pantau progres modul Writing &amp; Speaking, perkembangan skor Band, dan rekap hasil evaluasi AI Examiner.</p>
+          <p class="muted-text">Pantau progres modul Reading, Writing &amp; Speaking, perkembangan skor Band, dan rekap hasil latihan.</p>
         </div>
         <button class="btn btn-primary" id="btn-continue-learning">
-          Lanjut Writing: Ch ${nextW.number} →
+          Lanjut Reading: Ch ${nextRd.number} →
         </button>
       </div>
 
@@ -339,7 +355,7 @@
         <div class="kpi-card crimson">
           <div class="kpi-label">Progress Keseluruhan</div>
           <div class="kpi-value">${totalPct}%</div>
-          <div class="kpi-sub">${totalDone} dari ${totalCh} bab (Writing + Speaking)</div>
+          <div class="kpi-sub">${totalDone} dari ${totalCh} bab (Reading, Writing, Speaking)</div>
         </div>
         <div class="kpi-card teal">
           <div class="kpi-label">Rata-Rata Band</div>
@@ -349,12 +365,12 @@
         <div class="kpi-card purple">
           <div class="kpi-label">Band Tertinggi</div>
           <div class="kpi-value">${st.best_overall_band ? st.best_overall_band.toFixed(1) : "—"}</div>
-          <div class="kpi-sub">${st.total_submissions} total latihan dinilai AI</div>
+          <div class="kpi-sub">${st.total_submissions} total latihan selesai</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Latihan Dikerjakan</div>
+          <div class="kpi-label">Bank Soal Dikerjakan</div>
           <div class="kpi-value">${st.unique_tasks_completed}/${st.total_practice_tasks}</div>
-          <div class="kpi-sub">Writing (10) &amp; Speaking (15 parts)</div>
+          <div class="kpi-sub">Reading (12) • Writing (10) • Speaking (15)</div>
         </div>
       </div>
 
@@ -365,7 +381,7 @@
         </div>
         <div class="card">
           <div class="card-title">Grafik Perkembangan Band Score</div>
-          <div class="muted-text" style="font-size:0.78rem; margin-bottom:6px;">Skor Overall Band latihan Writing &amp; Speaking vs Target</div>
+          <div class="muted-text" style="font-size:0.78rem; margin-bottom:6px;">Skor Overall Band latihan Reading, Writing &amp; Speaking vs Target</div>
           ${window.LMSCharts.renderBandTrendChart(allSubs, state.user.target_band)}
         </div>
       </div>
@@ -383,11 +399,27 @@
         </div>
       </div>
 
-      <div class="modules-grid">
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:18px; margin-bottom:22px;">
+        <div class="card module-banner">
+          <div>
+            <span class="module-tag" style="background:var(--purple-soft); color:var(--purple);">ACTIVE MODULE • 4 CHAPTERS</span>
+            <h3 style="font-size:1.12rem; color:var(--navy); font-weight:800;">📖 IELTS Reading Preparation</h3>
+            <p class="muted-text" style="margin-top:4px;">4 bab berurutan: Format &amp; Skor, 11 Tipe Soal Resmi, 9 Strategi &amp; Aturan Teknis, serta <strong>12 Teks Autentik (64 Soal &amp; Pembahasan)</strong>.</p>
+            <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${rd.completion_percent}%; background:linear-gradient(90deg, var(--purple), #8b5cf6);"></div></div>
+            <div style="font-size:0.8rem; color:var(--muted);">${rd.completed_chapters.length}/${rd.total_chapters} bab selesai (${rd.completion_percent}%)</div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
+            <button class="btn btn-navy btn-sm" id="dash-open-reading">Buka Daftar Bab</button>
+            <button class="btn btn-outline btn-sm" id="dash-open-rd4" ${rd.unlocked_chapters.includes("rd4") ? "" : "disabled"}>
+              ${rd.unlocked_chapters.includes("rd4") ? "📖 Buka Reading Practice" : "🔒 Selesaikan Ch 1–3"}
+            </button>
+          </div>
+        </div>
+
         <div class="card module-banner">
           <div>
             <span class="module-tag">ACTIVE MODULE • 6 CHAPTERS</span>
-            <h3 style="font-size:1.15rem; color:var(--navy); font-weight:800;">✍️ IELTS Writing Preparation</h3>
+            <h3 style="font-size:1.12rem; color:var(--navy); font-weight:800;">✍️ IELTS Writing Preparation</h3>
             <p class="muted-text" style="margin-top:4px;">6 bab berurutan (Academic &amp; General Training) hingga 10 soal Practice Bank dengan timer, word counter, dan AI Band Examiner.</p>
             <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${w.completion_percent}%"></div></div>
             <div style="font-size:0.8rem; color:var(--muted);">${w.completed_chapters.length}/${w.total_chapters} bab selesai (${w.completion_percent}%)</div>
@@ -395,7 +427,7 @@
           <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
             <button class="btn btn-navy btn-sm" id="dash-open-writing">Buka Daftar Bab</button>
             <button class="btn btn-outline btn-sm" id="dash-open-ch6" ${w.unlocked_chapters.includes("ch6") ? "" : "disabled"}>
-              ${w.unlocked_chapters.includes("ch6") ? "Buka Chapter 6 Practice" : "🔒 Selesaikan Ch 1–5"}
+              ${w.unlocked_chapters.includes("ch6") ? "✍️ Buka Writing Practice" : "🔒 Selesaikan Ch 1–5"}
             </button>
           </div>
         </div>
@@ -403,8 +435,8 @@
         <div class="card module-banner">
           <div>
             <span class="module-tag" style="background:var(--teal-soft); color:var(--teal);">ACTIVE MODULE • 5 CHAPTERS</span>
-            <h3 style="font-size:1.15rem; color:var(--navy); font-weight:800;">🎙️ IELTS Speaking Preparation</h3>
-            <p class="muted-text" style="margin-top:4px;">5 bab berurutan: Format Part 1–3, Speaking Band Descriptors 0–9, 3 rekaman audio autentik + transkrip, strategi, dan <strong>Voice Recorder AI Examiner</strong>.</p>
+            <h3 style="font-size:1.12rem; color:var(--navy); font-weight:800;">🎙️ IELTS Speaking Preparation</h3>
+            <p class="muted-text" style="margin-top:4px;">5 bab berurutan: Format Part 1–3, Band Descriptors 0–9, 3 rekaman audio autentik + transkrip, strategi, dan <strong>Voice Recorder AI Examiner</strong>.</p>
             <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${sp.completion_percent}%; background:linear-gradient(90deg, var(--teal), #14b8a6);"></div></div>
             <div style="font-size:0.8rem; color:var(--muted);">${sp.completed_chapters.length}/${sp.total_chapters} bab selesai (${sp.completion_percent}%)</div>
           </div>
@@ -420,18 +452,19 @@
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
           <div>
-            <div class="card-title">📋 Rekap Nilai Latihan (Writing &amp; Speaking)</div>
-            <div class="muted-text" style="font-size:0.84rem;">Riwayat seluruh latihan yang telah dinilai AI beserta skor 4 kriteria dan detail feedback.</div>
+            <div class="card-title">📋 Rekap Nilai Latihan (Reading, Writing &amp; Speaking)</div>
+            <div class="muted-text" style="font-size:0.84rem;">Riwayat seluruh latihan yang telah disubmit beserta skor Band dan detail pembahasan/feedback.</div>
           </div>
-          <div style="display:flex; gap:6px;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="step-tab ${state.recapFilter === "all" ? "active" : ""}" data-recap-filter="all">Semua (${allSubs.length})</button>
+            <button type="button" class="step-tab ${state.recapFilter === "reading" ? "active" : ""}" data-recap-filter="reading">📖 Reading</button>
             <button type="button" class="step-tab ${state.recapFilter === "writing" ? "active" : ""}" data-recap-filter="writing">✍️ Writing</button>
             <button type="button" class="step-tab ${state.recapFilter === "speaking" ? "active" : ""}" data-recap-filter="speaking">🎙️ Speaking</button>
           </div>
         </div>
         ${filteredSubs.length === 0 ? `
           <div style="padding:26px; text-align:center; color:var(--muted); border:1px dashed var(--border); border-radius:10px;">
-            Belum ada latihan yang disubmit pada kategori ini. Selesaikan materi bab terlebih dahulu lalu kerjakan latihan di <strong>Writing Ch 6</strong> atau <strong>Speaking Ch 5</strong>.
+            Belum ada latihan yang disubmit pada kategori ini. Selesaikan materi bab terlebih dahulu lalu kerjakan latihan di <strong>Reading Ch 4</strong>, <strong>Writing Ch 6</strong>, atau <strong>Speaking Ch 5</strong>.
           </div>
         ` : `
           <div class="data-table-wrap">
@@ -441,28 +474,31 @@
                   <th>Tanggal</th>
                   <th>Modul</th>
                   <th>Latihan</th>
-                  <th>Overall</th>
-                  <th>4 Kriteria</th>
+                  <th>Band</th>
+                  <th>Rincian Skor</th>
                   <th>Aksi</th>
                 </tr>
               </thead>
               <tbody>
                 ${filteredSubs.map((s) => {
-                  const isSp = (s.module_id || "writing") === "speaking";
-                  const critLine = isSp
-                    ? `FC ${s.c1_band} • LR ${s.cc_band} • GRA ${s.lr_band} • PR ${s.gra_band}`
-                    : `${s.c1_code || "TA"} ${s.c1_band} • CC ${s.cc_band} • LR ${s.lr_band} • GRA ${s.gra_band}`;
+                  const mod = s.module_id || "writing";
+                  const badgeTxt = mod === "reading" ? "📖 Reading" : mod === "speaking" ? "🎙️ Speaking" : "✍️ Writing";
+                  const detailLine = mod === "reading"
+                    ? `${s.c1_band}/${s.cc_band} benar (${s.lr_band}%)`
+                    : mod === "speaking"
+                      ? `FC ${s.c1_band} • LR ${s.cc_band} • GRA ${s.lr_band} • PR ${s.gra_band}`
+                      : `${s.c1_code || "TA"} ${s.c1_band} • CC ${s.cc_band} • LR ${s.lr_band} • GRA ${s.gra_band}`;
                   return `
                     <tr>
                       <td style="white-space:nowrap; font-size:0.82rem; color:var(--muted);">${formatDate(s.created_at)}</td>
-                      <td><span class="band-pill ${isSp ? "band-high" : "band-mid"}" style="font-family:inherit;">${isSp ? "🎙️ Speaking" : "✍️ Writing"}</span></td>
+                      <td><span class="band-pill ${mod === "speaking" ? "band-high" : "band-mid"}" style="font-family:inherit;">${badgeTxt}</span></td>
                       <td>
                         <div style="font-weight:700; color:var(--navy);">${escapeHtml(s.task_title)}</div>
-                        <div style="font-size:0.75rem; color:var(--muted);">${s.word_count} kata${isSp && s.duration_seconds ? ` • ${s.duration_seconds}s` : ""}</div>
+                        <div style="font-size:0.75rem; color:var(--muted);">${mod === "reading" ? `${s.cc_band} soal` : `${s.word_count} kata`}${s.duration_seconds ? ` • ${s.duration_seconds}s` : ""}</div>
                       </td>
                       <td><span class="band-pill ${bandClass(s.overall_band)}">${s.overall_band.toFixed(1)}</span></td>
-                      <td style="font-size:0.8rem; font-family:'JetBrains Mono',monospace;">${critLine}</td>
-                      <td><button class="btn btn-outline btn-sm" data-view-sub="${s.id}">Lihat Feedback</button></td>
+                      <td style="font-size:0.8rem; font-family:'JetBrains Mono',monospace;">${detailLine}</td>
+                      <td><button class="btn btn-outline btn-sm" data-view-sub="${s.id}">Lihat Detail</button></td>
                     </tr>
                   `;
                 }).join("")}
@@ -473,7 +509,10 @@
       </div>
     `;
 
-    $("#btn-continue-learning").addEventListener("click", () => navigate(`writing:${nextW.id}`));
+    $("#btn-continue-learning").addEventListener("click", () => navigate(`reading:${nextRd.id}`));
+    $("#dash-open-reading").addEventListener("click", () => navigate("reading-overview"));
+    const rd4Btn = $("#dash-open-rd4");
+    if (rd4Btn && !rd4Btn.disabled) rd4Btn.addEventListener("click", () => navigate("reading:rd4"));
     $("#dash-open-writing").addEventListener("click", () => navigate("writing-overview"));
     const ch6Btn = $("#dash-open-ch6");
     if (ch6Btn && !ch6Btn.disabled) ch6Btn.addEventListener("click", () => navigate("writing:ch6"));
@@ -497,17 +536,33 @@
     });
   }
 
-  // --- View 2: Unified Module Overview (Writing or Speaking) ---
+  // --- View 2: Unified Module Overview (Reading, Writing, or Speaking) ---
   function renderModuleOverview(moduleKey) {
+    const isRd = moduleKey === "reading";
     const isSp = moduleKey === "speaking";
-    const modDef = isSp ? window.IELTS_SPEAKING_MODULE : window.IELTS_WRITING_MODULE;
+    const modDef = isRd ? window.IELTS_READING_MODULE : isSp ? window.IELTS_SPEAKING_MODULE : window.IELTS_WRITING_MODULE;
     const mp = state.progress.modules[moduleKey];
+    const bannerStyle = isRd
+      ? "background:linear-gradient(120deg, #3b1d7a 0%, #13294b 100%);"
+      : isSp
+        ? "background:linear-gradient(120deg, #0d4a44 0%, #13294b 100%);"
+        : "";
+    const kicker = isRd
+      ? "IELTS ACADEMIC READING PREPARATION MODULE"
+      : isSp
+        ? "IELTS SPEAKING PREPARATION MODULE"
+        : "IELTS WRITING PREPARATION MODULE";
+    const desc = isRd
+      ? "Setiap bab harus diselesaikan secara berurutan sebelum melanjutkan ke bab berikutnya. Bab 4 berisi 12 teks bacaan autentik (64 soal) dengan auto-grading dan pembahasan berbasis bukti paragraf."
+      : isSp
+        ? "Setiap bab harus diselesaikan secara berurutan sebelum melanjutkan ke bab berikutnya. Bab 5 berisi 5 set latihan mock interview lengkap dengan tombol rekam suara & AI Speaking Examiner."
+        : "Setiap bab harus diselesaikan secara berurutan sebelum melanjutkan ke bab berikutnya. Bab 6 berisi 10 latihan autentik dengan AI Writing Examiner.";
 
     $("#view-container").innerHTML = `
-      <div class="chapter-header-banner" style="${isSp ? "background:linear-gradient(120deg, #0d4a44 0%, #13294b 100%);" : ""}">
-        <div class="chapter-kicker">${isSp ? "IELTS SPEAKING PREPARATION MODULE" : "IELTS WRITING PREPARATION MODULE"}</div>
+      <div class="chapter-header-banner" style="${bannerStyle}">
+        <div class="chapter-kicker">${kicker}</div>
         <h2>${escapeHtml(modDef.title)} — ${modDef.chapters.length} Sequential Chapters</h2>
-        <p>Setiap bab harus diselesaikan secara berurutan sebelum melanjutkan ke bab berikutnya. ${isSp ? "Bab 5 berisi 5 set latihan mock interview lengkap dengan tombol rekam suara & AI Speaking Examiner." : "Bab 6 berisi 10 latihan autentik dengan AI Writing Examiner."}</p>
+        <p>${desc}</p>
       </div>
 
       <div style="display:flex; flex-direction:column; gap:12px;">
@@ -540,15 +595,17 @@
     });
   }
 
-  // --- View 3: Unified Lesson Chapter (Writing Ch 1–5 & Speaking Ch 1–4) ---
+  // --- View 3: Unified Lesson Chapter (Reading Ch 1–3, Writing Ch 1–5, Speaking Ch 1–4) ---
   function renderLessonView(moduleKey, ch) {
+    const isRd = moduleKey === "reading";
     const isSp = moduleKey === "speaking";
-    const modDef = isSp ? window.IELTS_SPEAKING_MODULE : window.IELTS_WRITING_MODULE;
+    const modDef = isRd ? window.IELTS_READING_MODULE : isSp ? window.IELTS_SPEAKING_MODULE : window.IELTS_WRITING_MODULE;
     const mp = state.progress.modules[moduleKey];
     const isDone = mp.completed_chapters.includes(ch.id);
     const nextCh = modDef.chapters.find((c) => c.number === ch.number + 1);
     const prevCh = modDef.chapters.find((c) => c.number === ch.number - 1);
     const bodyHtml = (() => {
+      if (isRd) return window.ReadingRenderer.renderLessonChapter(ch.id, state.lang);
       if (state.lang === "id" && window.IELTS_ID_RENDERER) {
         return isSp
           ? window.IELTS_ID_RENDERER.renderSpeakingChapter(ch.id)
@@ -558,10 +615,15 @@
         ? window.SpeakingRenderer.renderLessonChapter(ch.id)
         : window.ChaptersRenderer.renderLessonChapter(ch.id);
     })();
+    const bannerStyle = isRd
+      ? "background:linear-gradient(120deg, #3b1d7a 0%, #13294b 100%);"
+      : isSp
+        ? "background:linear-gradient(120deg, #0d4a44 0%, #13294b 100%);"
+        : "";
 
     $("#view-container").innerHTML = `
-      <div class="chapter-header-banner" style="${isSp ? "background:linear-gradient(120deg, #0d4a44 0%, #13294b 100%);" : ""}">
-        <div class="chapter-kicker">${isSp ? "SPEAKING" : "WRITING"} MODULE • CHAPTER ${ch.number} OF ${modDef.chapters.length}</div>
+      <div class="chapter-header-banner" style="${bannerStyle}">
+        <div class="chapter-kicker">${isRd ? "READING" : isSp ? "SPEAKING" : "WRITING"} MODULE • CHAPTER ${ch.number} OF ${modDef.chapters.length}</div>
         <h2>${escapeHtml(ch.title)}</h2>
         <p>${escapeHtml(ch.tagline)}</p>
       </div>
@@ -1356,15 +1418,188 @@
     `;
   }
 
-  function openFeedbackModal(sub) {
-    $("#feedback-modal-title").textContent = `Rekap Latihan — ${sub.task_title}`;
-    $("#feedback-modal-body").innerHTML = `
-      ${renderFeedbackReportHtml(sub.feedback, sub.task_title)}
-      <div class="card" style="margin-top:16px; background:#f8fafc;">
-        <div class="card-title" style="font-size:0.95rem;">📄 Jawaban Peserta (${sub.word_count} kata • ${formatDate(sub.created_at)})</div>
-        <div style="white-space:pre-wrap; font-size:0.88rem; color:#334155; margin-top:8px;">${escapeHtml(sub.essay_text)}</div>
+  // --- View: Reading Chapter 4 Interactive Practice Studio (12 Passages & 64 Explanations) ---
+  function renderReadingResultHtml(res, title) {
+    return `
+      <div class="feedback-panel">
+        <div class="feedback-top">
+          <div style="flex:1;">
+            <div style="font-size:0.75rem; font-weight:800; color:var(--purple); letter-spacing:0.06em; text-transform:uppercase;">📖 OFFICIAL READING ANSWER KEY &amp; EVIDENCE</div>
+            <h3 style="font-size:1.2rem; color:var(--navy); font-weight:800; margin:4px 0;">${escapeHtml(title)}</h3>
+            <p style="font-size:0.92rem; color:#334155;">Skor Anda: <strong>${res.correct_count} dari ${res.total_questions} benar (${res.accuracy_percent}%)</strong>. Pelajari bukti paragraf di tabel bawah untuk setiap soal.</p>
+          </div>
+          <div class="overall-band-box" style="background:linear-gradient(135deg, #3b1d7a 0%, #13294b 100%);">
+            <div class="overall-band-label">EST. READING BAND</div>
+            <div class="overall-band-num">${Number(res.overall_band).toFixed(1)}</div>
+            <div style="font-size:0.74rem; color:#cbd5e1; margin-top:3px;">${res.correct_count}/${res.total_questions} correct</div>
+          </div>
+        </div>
+        <div class="data-table-wrap">
+          <table class="data-table teal-head">
+            <thead>
+              <tr>
+                <th style="width:52px;">Q#</th>
+                <th style="width:120px;">Jawaban Anda</th>
+                <th style="width:140px;">Kunci Resmi</th>
+                <th>Bukti Paragraf &amp; Penjelasan Detail</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${(res.items || []).map((it) => `
+                <tr>
+                  <td><strong>${escapeHtml(it.qNum)}</strong></td>
+                  <td><span class="band-pill ${it.isCorrect ? "band-high" : "band-low"}" style="font-family:inherit;">${it.isCorrect ? "✓" : "✕"} ${escapeHtml(it.userAnswer)}</span></td>
+                  <td><strong>${escapeHtml(it.officialAnswer)}</strong></td>
+                  <td style="font-size:0.84rem;">${escapeHtml(it.explanation)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
       </div>
     `;
+  }
+
+  function renderReadingChapter4Studio() {
+    const passages = window.IELTS_READING_PASSAGES || [];
+    const active = passages.find((p) => p.id === state.selectedReadingSetId) || passages[0];
+    const doneIds = new Set(state.progress.submissions.map((s) => s.task_id));
+
+    resetTimer(10);
+
+    const inputsHtml = active.questions.map((q) => {
+      if (active.options && active.options.length) {
+        return `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:#fff;">
+            <label for="rd-ans-${q.qNum}" style="font-weight:800; color:var(--navy); min-width:56px;">Q${escapeHtml(q.qNum)}</label>
+            <select id="rd-ans-${q.qNum}" data-rd-q="${escapeHtml(q.qNum)}" style="flex:1; padding:7px 10px; border:1px solid #cbd5e1; border-radius:7px; font-family:inherit; font-size:0.88rem;">
+              <option value="">-- Pilih jawaban --</option>
+              ${active.options.map((opt) => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`).join("")}
+            </select>
+          </div>
+        `;
+      }
+      return `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:#fff;">
+          <label for="rd-ans-${q.qNum}" style="font-weight:800; color:var(--navy); min-width:56px;">Q${escapeHtml(q.qNum)}</label>
+          <input id="rd-ans-${q.qNum}" data-rd-q="${escapeHtml(q.qNum)}" type="text" placeholder="Ketik kata persis dari teks..." style="flex:1; padding:7px 10px; border:1px solid #cbd5e1; border-radius:7px; font-family:inherit; font-size:0.88rem;" />
+        </div>
+      `;
+    }).join("");
+
+    $("#view-container").innerHTML = `
+      <div class="chapter-header-banner" style="background:linear-gradient(120deg, #3b1d7a 0%, #13294b 100%);">
+        <div class="chapter-kicker">READING CHAPTER 4 • GUIDED PRACTICE BANK (12 PASSAGES &amp; 64 EXPLANATIONS)</div>
+        <h2>📖 Interactive Academic Reading Practice Studio</h2>
+        <p>Pilih salah satu dari 12 teks bacaan autentik Cambridge IELTS (mencakup semua 11 tipe soal resmi), kerjakan dengan timer 10 menit, lalu klik <strong>Submit</strong> untuk penilaian otomatis &amp; pembahasan bukti paragraf.</p>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-title">Pilih Paket Latihan Reading (1–12)</div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px; margin-top:10px;">
+          ${passages.map((p) => `
+            <button type="button" class="practice-task-btn ${p.id === active.id ? "active" : ""}" data-rd-set="${p.id}">
+              <div>
+                <div style="font-size:0.68rem; font-weight:800; color:var(--purple);">${escapeHtml(p.typeLabel)}</div>
+                <div style="font-size:0.83rem; font-weight:700; color:var(--navy);">${p.num}. ${escapeHtml(p.title)}</div>
+              </div>
+              <span style="font-size:0.8rem;">${doneIds.has(p.id) ? "✅" : `${p.questions.length}Q`}</span>
+            </button>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="studio-split">
+        <div class="card" style="max-height:760px; overflow-y:auto;">
+          <div class="prompt-badge" style="color:var(--purple);">${escapeHtml(active.headerBanner)}</div>
+          <h3 style="font-size:1.22rem; color:var(--navy); font-weight:800; margin-bottom:12px;">${escapeHtml(active.title)}</h3>
+          ${active.paragraphs.map((para) => `<p style="font-size:0.92rem; line-height:1.72; margin-bottom:11px; color:#1e293b;">${escapeHtml(para)}</p>`).join("")}
+        </div>
+
+        <div>
+          <div class="studio-toolbar" style="background:#3b1d7a;">
+            <div class="timer-group">
+              <span id="studio-timer-display" class="timer-display">10:00</span>
+              <button type="button" id="btn-timer-toggle" class="btn btn-teal btn-sm">▶ Start Timer</button>
+              <button type="button" id="btn-timer-reset" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.25);">↺ Reset</button>
+            </div>
+            <span class="word-counter-pill" style="color:#fff;">${active.questions.length} Questions</span>
+          </div>
+
+          <div class="card" style="border-radius:0 0 10px 10px; border-top:none;">
+            ${active.diagram ? `<div class="figure-box" style="margin-top:0;"><img src="${active.diagram}" alt="Diagram for Question Type 10" /></div>` : ""}
+            <div style="background:#f8fafc; border:1px solid var(--border); border-radius:9px; padding:12px 14px; margin-bottom:14px; max-height:300px; overflow-y:auto;">
+              ${active.questionBlockLines.map((line) => `<p style="font-size:0.86rem; margin-bottom:6px; color:#1e293b;">${escapeHtml(line)}</p>`).join("")}
+            </div>
+            <div style="font-size:0.82rem; font-weight:800; color:var(--navy); margin-bottom:8px;">Isi Jawaban Anda:</div>
+            <div style="display:flex; flex-direction:column; gap:7px; margin-bottom:14px;">
+              ${inputsHtml}
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:10px;">
+              <button type="button" id="btn-submit-reading" class="btn btn-primary">✅ Submit &amp; Periksa Jawaban</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="rd-result-host"></div>
+    `;
+
+    $$("[data-rd-set]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.selectedReadingSetId = btn.dataset.rdSet;
+        state.lastReadingResult = null;
+        renderReadingChapter4Studio();
+      });
+    });
+
+    $("#btn-timer-toggle").addEventListener("click", toggleTimer);
+    $("#btn-timer-reset").addEventListener("click", () => resetTimer(10));
+
+    $("#btn-submit-reading").addEventListener("click", async () => {
+      stopTimer();
+      const answers = {};
+      $$("[data-rd-q]").forEach((el) => {
+        answers[el.dataset.rdQ] = el.value;
+      });
+      try {
+        const res = await api("/api/reading/submit", {
+          method: "POST",
+          body: JSON.stringify({
+            set_id: active.id,
+            answers,
+            duration_seconds: state.timer.elapsedSec
+          })
+        });
+        state.progress = res.progress;
+        state.lastReadingResult = res.feedback;
+        renderSidebar();
+        $("#rd-result-host").innerHTML = renderReadingResultHtml(res.feedback, `Set ${active.num}: ${active.title}`);
+        $("#rd-result-host").scrollIntoView({ behavior: "smooth", block: "start" });
+        showToast(`Skor Reading: ${res.feedback.correct_count}/${res.feedback.total_questions} (Est. Band ${res.feedback.overall_band.toFixed(1)})`);
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    if (state.lastReadingResult) {
+      $("#rd-result-host").innerHTML = renderReadingResultHtml(state.lastReadingResult, `Set ${active.num}: ${active.title}`);
+    }
+  }
+
+  function openFeedbackModal(sub) {
+    $("#feedback-modal-title").textContent = `Rekap Latihan — ${sub.task_title}`;
+    if ((sub.module_id || "") === "reading") {
+      $("#feedback-modal-body").innerHTML = renderReadingResultHtml(sub.feedback, sub.task_title);
+    } else {
+      $("#feedback-modal-body").innerHTML = `
+        ${renderFeedbackReportHtml(sub.feedback, sub.task_title)}
+        <div class="card" style="margin-top:16px; background:#f8fafc;">
+          <div class="card-title" style="font-size:0.95rem;">📄 Jawaban Peserta (${sub.word_count} kata • ${formatDate(sub.created_at)})</div>
+          <div style="white-space:pre-wrap; font-size:0.88rem; color:#334155; margin-top:8px;">${escapeHtml(sub.essay_text)}</div>
+        </div>
+      `;
+    }
     $("#feedback-modal").classList.remove("hidden");
   }
 

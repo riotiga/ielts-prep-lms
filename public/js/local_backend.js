@@ -6,6 +6,7 @@ window.LocalLMSBackend = (() => {
   const STORE_PROGRESS = "ielts_lms_gh_progress_v1";
   const STORE_SUBS = "ielts_lms_gh_subs_v1";
   const CHAPTER_ORDERS = {
+    reading: ["rd1", "rd2", "rd3", "rd4"],
     writing: ["ch1", "ch2", "ch3", "ch4", "ch5", "ch6"],
     speaking: ["sp1", "sp2", "sp3", "sp4", "sp5"]
   };
@@ -502,6 +503,7 @@ ${essayText}
       };
     };
 
+    const readingMod = buildMod("reading");
     const writingMod = buildMod("writing");
     const speakingMod = buildMod("speaking");
 
@@ -534,12 +536,14 @@ ${essayText}
       }
     }
 
-    const totalPractice = (window.IELTS_WRITING_MODULE?.practiceTasks || []).length +
+    const totalPractice = (window.IELTS_READING_PASSAGES || []).length +
+      (window.IELTS_WRITING_MODULE?.practiceTasks || []).length +
       ((window.IELTS_SPEAKING_MODULE?.practiceSets || []).length * 3);
 
     return {
       user: { username: user.username, full_name: user.full_name, target_band: user.target_band },
       modules: {
+        reading: readingMod,
         writing: writingMod,
         speaking: speakingMod
       },
@@ -641,6 +645,94 @@ ${essayText}
       allProg[user.username] = userProg;
       save(STORE_PROGRESS, allProg);
       return buildProgressPayload(user);
+    }
+
+    if (path === "/api/reading/submit") {
+      const setId = String(body.set_id || "");
+      const answers = body.answers || {};
+      const durationSec = Number(body.duration_seconds || 0);
+      const passage = (window.IELTS_READING_PASSAGES || []).find((p) => p.id === setId);
+      if (!passage) throw new Error("Paket Reading tidak ditemukan.");
+
+      const allProg = load(STORE_PROGRESS, {});
+      const userProg = allProg[user.username] || {};
+      if (!userProg.rd3) throw new Error("Selesaikan Reading Chapter 1–3 terlebih dahulu untuk membuka Chapter 4.");
+
+      const norm = (s) => String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
+      let correctCount = 0;
+      const items = passage.questions.map((q) => {
+        const userAns = String(answers[q.qNum] || "").trim();
+        const uNorm = norm(userAns);
+        const isCorrect = Boolean(uNorm) && q.accepted.some((a) => norm(a) === uNorm);
+        if (isCorrect) correctCount += 1;
+        return {
+          qNum: q.qNum,
+          userAnswer: userAns || "(kosong)",
+          officialAnswer: q.officialAnswer,
+          isCorrect,
+          explanation: q.explanation
+        };
+      });
+
+      const total = passage.questions.length;
+      const pct = total ? correctCount / total : 0;
+      const equiv40 = Math.round(pct * 40);
+      const bandFrom40 = (n) => {
+        if (n >= 39) return 9.0;
+        if (n >= 37) return 8.5;
+        if (n >= 35) return 8.0;
+        if (n >= 33) return 7.5;
+        if (n >= 30) return 7.0;
+        if (n >= 27) return 6.5;
+        if (n >= 23) return 6.0;
+        if (n >= 19) return 5.5;
+        if (n >= 15) return 5.0;
+        if (n >= 11) return 4.5;
+        if (n >= 8) return 4.0;
+        return 3.5;
+      };
+      const overallBand = bandFrom40(equiv40);
+
+      const feedback = {
+        overall_band: overallBand,
+        correct_count: correctCount,
+        total_questions: total,
+        accuracy_percent: Math.round(pct * 100),
+        duration_seconds: durationSec,
+        evaluator_mode: "reading-key",
+        items
+      };
+
+      const allSubs = load(STORE_SUBS, {});
+      const userSubs = allSubs[user.username] || [];
+      const subId = Date.now();
+      userSubs.push({
+        id: subId,
+        module_id: "reading",
+        task_id: passage.id,
+        task_number: passage.num,
+        task_title: `Reading Set ${passage.num}: ${passage.title} (${passage.typeLabel})`,
+        essay_text: `${correctCount}/${total} correct (${Math.round(pct * 100)}%)`,
+        word_count: total,
+        duration_seconds: durationSec,
+        overall_band: overallBand,
+        c1_code: "RD",
+        c1_band: correctCount,
+        cc_band: total,
+        lr_band: Math.round(pct * 100),
+        gra_band: 0,
+        evaluator_mode: "reading-key",
+        feedback,
+        created_at: new Date().toISOString()
+      });
+      allSubs[user.username] = userSubs;
+      save(STORE_SUBS, allSubs);
+
+      userProg.rd4 = userProg.rd4 || new Date().toISOString();
+      allProg[user.username] = userProg;
+      save(STORE_PROGRESS, allProg);
+
+      return { submission_id: subId, feedback, progress: buildProgressPayload(user) };
     }
 
     if (path === "/api/speaking/submit") {
