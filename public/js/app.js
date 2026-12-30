@@ -25,6 +25,8 @@
     selectedSpeakingPart: 1,
     recapFilter: "all",
     lang: localStorage.getItem("ielts_lms_lang") || "id",
+    fontSize: localStorage.getItem("ielts_lms_font_size") || "md",
+    sidebarCollapsed: localStorage.getItem("ielts_lms_sidebar_collapsed") === "1",
     recorder: {
       mediaRecorder: null,
       stream: null,
@@ -1748,9 +1750,40 @@
       showToast("Anda telah keluar dari akun.");
     });
 
-    $("#btn-mobile-menu").addEventListener("click", () => {
-      $(".sidebar").classList.toggle("open");
+    const applyFontSize = (size) => {
+      const valid = ["xs", "sm", "md", "lg"].includes(size) ? size : "md";
+      state.fontSize = valid;
+      document.documentElement.setAttribute("data-font-size", valid);
+      localStorage.setItem("ielts_lms_font_size", valid);
+      $$(".font-btn[data-font]").forEach((b) => b.classList.toggle("active", b.dataset.font === valid));
+    };
+    applyFontSize(state.fontSize);
+    $$(".font-btn[data-font]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const labels = { xs: "Extra Small", sm: "Small", md: "Medium (Default)", lg: "Large" };
+        applyFontSize(btn.dataset.font);
+        showToast(`Ukuran font: ${labels[btn.dataset.font]}`);
+      });
     });
+
+    const applySidebarState = () => {
+      const shell = $("#app-shell");
+      if (shell) shell.classList.toggle("sidebar-collapsed", state.sidebarCollapsed);
+    };
+    applySidebarState();
+
+    const toggleSidebarBtn = $("#btn-toggle-sidebar");
+    if (toggleSidebarBtn) {
+      toggleSidebarBtn.addEventListener("click", () => {
+        if (window.innerWidth <= 820) {
+          $(".sidebar").classList.toggle("open");
+        } else {
+          state.sidebarCollapsed = !state.sidebarCollapsed;
+          localStorage.setItem("ielts_lms_sidebar_collapsed", state.sidebarCollapsed ? "1" : "0");
+          applySidebarState();
+        }
+      });
+    }
 
     $("#close-feedback-modal").addEventListener("click", () => {
       $("#feedback-modal").classList.add("hidden");
