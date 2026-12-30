@@ -161,10 +161,17 @@
     <main class="main-content">
       <header class="topbar">
         <div class="topbar-left">
-          <button id="btn-mobile-menu" class="btn-icon mobile-only" aria-label="Menu">☰</button>
+          <button id="btn-toggle-sidebar" class="btn-sidebar-toggle" title="Sembunyikan / Tampilkan Side Panel" aria-label="Toggle Side Panel">☰</button>
           <div id="topbar-breadcrumb" class="breadcrumb">Dashboard</div>
         </div>
-        <div class="topbar-right" style="display:flex; align-items:center; gap:10px;">
+        <div class="topbar-right" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div class="font-toggle" role="group" aria-label="Ukuran Font" title="Ukuran Font">
+            <span class="font-toggle-label">Aa</span>
+            <button type="button" class="font-btn" data-font="xs" title="Extra Small">XS</button>
+            <button type="button" class="font-btn" data-font="sm" title="Small">S</button>
+            <button type="button" class="font-btn active" data-font="md" title="Medium (Default)">M</button>
+            <button type="button" class="font-btn" data-font="lg" title="Large">L</button>
+          </div>
           <div class="lang-toggle" role="group" aria-label="Language switch">
             <button type="button" class="lang-btn" data-lang="en">🇬🇧 EN</button>
             <button type="button" class="lang-btn" data-lang="id">🇮🇩 ID</button>
