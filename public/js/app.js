@@ -28,6 +28,7 @@
     recapFilter: "all",
     lang: localStorage.getItem("ielts_lms_lang") || "id",
     fontSize: localStorage.getItem("ielts_lms_font_size") || "md",
+    theme: localStorage.getItem("ielts_lms_theme") || "light",
     sidebarCollapsed: localStorage.getItem("ielts_lms_sidebar_collapsed") === "1",
     recorder: {
       mediaRecorder: null,
@@ -1579,7 +1580,7 @@
         parts.push(`<div class="rd-nb">${escapeHtml(line)}</div>`);
         continue;
       }
-      if (line.startsWith("▸") || line === "Urban farming in Paris" || line === "The story behind the hunt for Charles II") {
+      if (line.startsWith("▸") || line === "Position in family" || line === "Urban farming in Paris" || line === "The story behind the hunt for Charles II" || line === "Bankside Recruitment Agency" || line === "The Eucalyptus Tree in Australia" || line === "RIVERSIDE INDUSTRIAL VILLAGE") {
         flushRef();
         parts.push(`<div class="rd-subhead">${escapeHtml(line)}</div>`);
         continue;
@@ -2009,6 +2010,24 @@
       logoutLocal();
       showToast("Anda telah keluar dari akun.");
     });
+
+    const applyTheme = (mode) => {
+      const valid = mode === "dark" ? "dark" : "light";
+      state.theme = valid;
+      document.documentElement.setAttribute("data-theme", valid);
+      localStorage.setItem("ielts_lms_theme", valid);
+      const tBtn = $("#btn-toggle-theme");
+      if (tBtn) tBtn.textContent = valid === "dark" ? "☀️ Light" : "🌙 Dark";
+    };
+    applyTheme(state.theme);
+    const themeBtn = $("#btn-toggle-theme");
+    if (themeBtn) {
+      themeBtn.addEventListener("click", () => {
+        const next = state.theme === "dark" ? "light" : "dark";
+        applyTheme(next);
+        showToast(next === "dark" ? "Mode Gelap aktif 🌙" : "Mode Terang aktif ☀️");
+      });
+    }
 
     const applyFontSize = (size) => {
       const valid = ["xs", "sm", "md", "lg"].includes(size) ? size : "md";
