@@ -1710,3 +1710,41 @@ body {
   min-width: 84px;
   flex-shrink: 0;
 }
+
+.rd-passage-pane {
+  max-height: 760px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #94a3b8 #f1f5f9;
+}
+
+.rd-qa-pane {
+  max-height: 700px;
+  overflow-y: auto;
+  border-radius: 0 0 10px 10px;
+  border-top: none;
+  scrollbar-width: thin;
+  scrollbar-color: #94a3b8 #f1f5f9;
+}
+
+.rd-passage-pane::-webkit-scrollbar,
+.rd-qa-pane::-webkit-scrollbar {
+  width: 8px;
+}
+
+.rd-passage-pane::-webkit-scrollbar-track,
+.rd-qa-pane::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 999px;
+}
+
+.rd-passage-pane::-webkit-scrollbar-thumb,
+.rd-qa-pane::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 999px;
+}
+
+.rd-passage-pane::-webkit-scrollbar-thumb:hover,
+.rd-qa-pane::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
