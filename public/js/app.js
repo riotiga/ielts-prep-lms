@@ -345,7 +345,7 @@
       if (chId === "vc5" && window.VocabularyPracticeStudio) {
         window.VocabularyPracticeStudio.render({
           container: $("#view-container"),
-          apiFetch,
+          apiFetch: api,
           onProgressUpdated: (prog) => {
             state.progress = prog;
             renderSidebar();
