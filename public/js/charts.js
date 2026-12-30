@@ -17,7 +17,7 @@ window.LMSCharts = {
           <text x="75" y="92" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">${completed}/${total} Chapters</text>
         </svg>
         <div style="font-size:0.82rem; color:#64748b; margin-top:4px; text-align:center;">
-          Reading, Writing &amp; Speaking
+          All 4 IELTS Modules
         </div>
       </div>
     `;

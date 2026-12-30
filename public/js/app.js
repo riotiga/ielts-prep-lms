@@ -17,9 +17,11 @@
     lastFeedback: null,
     lastSpeakingFeedback: null,
     lastReadingResult: null,
+    lastListeningResult: null,
     bdTask: "task1",
     bdShowAll: false,
     spShowAllBands: false,
+    selectedListeningSetId: "ls-s1",
     selectedReadingSetId: "rd-s1",
     selectedSpeakingSetId: "sp-set1",
     selectedSpeakingPart: 1,
@@ -234,9 +236,12 @@
 
   // --- Sidebar & Navigation ---
   function renderSidebar() {
+    const ls = state.progress.modules.listening || { completed_chapters: [], unlocked_chapters: ["ls1"], total_chapters: 4, completion_percent: 0 };
     const rd = state.progress.modules.reading || { completed_chapters: [], unlocked_chapters: ["rd1"], total_chapters: 4, completion_percent: 0 };
     const w = state.progress.modules.writing;
     const sp = state.progress.modules.speaking || { completed_chapters: [], unlocked_chapters: ["sp1"], total_chapters: 5, completion_percent: 0 };
+    const lsPctEl = $("#sidebar-listening-pct");
+    if (lsPctEl) lsPctEl.textContent = `${ls.completion_percent}%`;
     const rdPctEl = $("#sidebar-reading-pct");
     if (rdPctEl) rdPctEl.textContent = `${rd.completion_percent}%`;
     $("#sidebar-writing-pct").textContent = `${w.completion_percent}%`;
@@ -249,7 +254,7 @@
         const isDone = modProgress.completed_chapters.includes(ch.id);
         const isUnlocked = modProgress.unlocked_chapters.includes(ch.id);
         const isActive = state.currentView === `${moduleKey}:${ch.id}`;
-        const icon = isDone ? "✅" : isUnlocked ? (moduleKey === "speaking" ? "🎙️" : moduleKey === "reading" ? "📖" : "✍️") : "🔒";
+        const icon = isDone ? "✅" : isUnlocked ? (moduleKey === "listening" ? "🎧" : moduleKey === "speaking" ? "🎙️" : moduleKey === "reading" ? "📖" : "✍️") : "🔒";
         return `
           <button class="subnav-item ${isActive ? "active" : ""} ${isDone ? "completed" : ""} ${!isUnlocked ? "locked" : ""}"
             data-mod-nav="${moduleKey}:${ch.id}" ${!isUnlocked ? 'title="Selesaikan bab sebelumnya terlebih dahulu"' : ""}>
@@ -272,6 +277,7 @@
       });
     };
 
+    buildSubnav($("#sidebar-listening-chapters"), "listening", window.IELTS_LISTENING_MODULE.chapters, ls);
     buildSubnav($("#sidebar-reading-chapters"), "reading", window.IELTS_READING_MODULE.chapters, rd);
     buildSubnav($("#sidebar-writing-chapters"), "writing", window.IELTS_WRITING_MODULE.chapters, w);
     buildSubnav($("#sidebar-speaking-chapters"), "speaking", window.IELTS_SPEAKING_MODULE.chapters, sp);
@@ -292,6 +298,9 @@
     if (view === "dashboard") {
       $("#topbar-breadcrumb").textContent = "Dashboard & Progress Peserta";
       renderDashboard();
+    } else if (view === "listening-overview") {
+      $("#topbar-breadcrumb").textContent = "Listening Module — Daftar Bab";
+      renderModuleOverview("listening");
     } else if (view === "reading-overview") {
       $("#topbar-breadcrumb").textContent = "Reading Module — Daftar Bab";
       renderModuleOverview("reading");
@@ -301,6 +310,12 @@
     } else if (view === "speaking-overview") {
       $("#topbar-breadcrumb").textContent = "Speaking Module — Daftar Bab";
       renderModuleOverview("speaking");
+    } else if (view.startsWith("listening:")) {
+      const chId = view.split(":")[1];
+      const ch = window.IELTS_LISTENING_MODULE.chapters.find((c) => c.id === chId);
+      $("#topbar-breadcrumb").textContent = `Listening Module / Chapter ${ch.number}: ${ch.title}`;
+      if (chId === "ls4") renderListeningChapter4Studio();
+      else renderLessonView("listening", ch);
     } else if (view.startsWith("reading:")) {
       const chId = view.split(":")[1];
       const ch = window.IELTS_READING_MODULE.chapters.find((c) => c.id === chId);
@@ -325,6 +340,7 @@
 
   // --- View 1: Dashboard ---
   function renderDashboard() {
+    const ls = state.progress.modules.listening || { completed_chapters: [], unlocked_chapters: ["ls1"], total_chapters: 4, completion_percent: 0 };
     const rd = state.progress.modules.reading || { completed_chapters: [], unlocked_chapters: ["rd1"], total_chapters: 4, completion_percent: 0 };
     const w = state.progress.modules.writing;
     const sp = state.progress.modules.speaking || { completed_chapters: [], unlocked_chapters: ["sp1"], total_chapters: 5, completion_percent: 0 };
@@ -334,22 +350,22 @@
       ? allSubs
       : allSubs.filter((s) => (s.module_id || "writing") === state.recapFilter);
 
-    const totalDone = rd.completed_chapters.length + w.completed_chapters.length + sp.completed_chapters.length;
-    const totalCh = rd.total_chapters + w.total_chapters + sp.total_chapters;
+    const totalDone = ls.completed_chapters.length + rd.completed_chapters.length + w.completed_chapters.length + sp.completed_chapters.length;
+    const totalCh = ls.total_chapters + rd.total_chapters + w.total_chapters + sp.total_chapters;
     const totalPct = Math.round((totalDone / Math.max(1, totalCh)) * 100);
 
-    const nextRd = window.IELTS_READING_MODULE.chapters.find(
-      (c) => rd.unlocked_chapters.includes(c.id) && !rd.completed_chapters.includes(c.id)
-    ) || window.IELTS_READING_MODULE.chapters[window.IELTS_READING_MODULE.chapters.length - 1];
+    const nextLs = window.IELTS_LISTENING_MODULE.chapters.find(
+      (c) => ls.unlocked_chapters.includes(c.id) && !ls.completed_chapters.includes(c.id)
+    ) || window.IELTS_LISTENING_MODULE.chapters[window.IELTS_LISTENING_MODULE.chapters.length - 1];
 
     $("#view-container").innerHTML = `
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; margin-bottom:20px;">
         <div>
           <h1 style="font-size:1.55rem; font-weight:800; color:var(--navy);">Selamat datang, ${escapeHtml(state.user.full_name)} 👋</h1>
-          <p class="muted-text">Pantau progres modul Reading, Writing &amp; Speaking, perkembangan skor Band, dan rekap hasil latihan.</p>
+          <p class="muted-text">Pantau progres keempat modul IELTS (Listening, Reading, Writing &amp; Speaking), perkembangan Band, dan rekap latihan.</p>
         </div>
         <button class="btn btn-primary" id="btn-continue-learning">
-          Lanjut Reading: Ch ${nextRd.number} →
+          Lanjut Listening: Ch ${nextLs.number} →
         </button>
       </div>
 
@@ -357,7 +373,7 @@
         <div class="kpi-card crimson">
           <div class="kpi-label">Progress Keseluruhan</div>
           <div class="kpi-value">${totalPct}%</div>
-          <div class="kpi-sub">${totalDone} dari ${totalCh} bab (Reading, Writing, Speaking)</div>
+          <div class="kpi-sub">${totalDone} dari ${totalCh} bab (4 Modul IELTS)</div>
         </div>
         <div class="kpi-card teal">
           <div class="kpi-label">Rata-Rata Band</div>
@@ -372,7 +388,7 @@
         <div class="kpi-card">
           <div class="kpi-label">Bank Soal Dikerjakan</div>
           <div class="kpi-value">${st.unique_tasks_completed}/${st.total_practice_tasks}</div>
-          <div class="kpi-sub">Reading (12) • Writing (10) • Speaking (15)</div>
+          <div class="kpi-sub">L (9) • R (12) • W (10) • S (15)</div>
         </div>
       </div>
 
@@ -383,7 +399,7 @@
         </div>
         <div class="card">
           <div class="card-title">Grafik Perkembangan Band Score</div>
-          <div class="muted-text" style="font-size:0.78rem; margin-bottom:6px;">Skor Overall Band latihan Reading, Writing &amp; Speaking vs Target</div>
+          <div class="muted-text" style="font-size:0.78rem; margin-bottom:6px;">Skor Overall Band latihan Listening, Reading, Writing &amp; Speaking vs Target</div>
           ${window.LMSCharts.renderBandTrendChart(allSubs, state.user.target_band)}
         </div>
       </div>
@@ -401,7 +417,23 @@
         </div>
       </div>
 
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:18px; margin-bottom:22px;">
+      <div class="modules-grid">
+        <div class="card module-banner">
+          <div>
+            <span class="module-tag" style="background:var(--amber-soft); color:var(--amber);">ACTIVE MODULE • 4 CHAPTERS</span>
+            <h3 style="font-size:1.12rem; color:var(--navy); font-weight:800;">🎧 IELTS Listening Preparation</h3>
+            <p class="muted-text" style="margin-top:4px;">4 bab berurutan: Format Part 1–4, 6 Tipe Soal, 10 Teknik &amp; Distractor, serta <strong>9 Audio Track Autentik (52 Soal &amp; Timestamp)</strong>.</p>
+            <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${ls.completion_percent}%; background:linear-gradient(90deg, #b45309, #f59e0b);"></div></div>
+            <div style="font-size:0.8rem; color:var(--muted);">${ls.completed_chapters.length}/${ls.total_chapters} bab selesai (${ls.completion_percent}%)</div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
+            <button class="btn btn-navy btn-sm" id="dash-open-listening">Buka Daftar Bab</button>
+            <button class="btn btn-outline btn-sm" id="dash-open-ls4" ${ls.unlocked_chapters.includes("ls4") ? "" : "disabled"}>
+              ${ls.unlocked_chapters.includes("ls4") ? "🎧 Buka Listening Practice" : "🔒 Selesaikan Ch 1–3"}
+            </button>
+          </div>
+        </div>
+
         <div class="card module-banner">
           <div>
             <span class="module-tag" style="background:var(--purple-soft); color:var(--purple);">ACTIVE MODULE • 4 CHAPTERS</span>
@@ -454,11 +486,12 @@
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
           <div>
-            <div class="card-title">📋 Rekap Nilai Latihan (Reading, Writing &amp; Speaking)</div>
+            <div class="card-title">📋 Rekap Nilai Latihan (Semua 4 Modul)</div>
             <div class="muted-text" style="font-size:0.84rem;">Riwayat seluruh latihan yang telah disubmit beserta skor Band dan detail pembahasan/feedback.</div>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="step-tab ${state.recapFilter === "all" ? "active" : ""}" data-recap-filter="all">Semua (${allSubs.length})</button>
+            <button type="button" class="step-tab ${state.recapFilter === "listening" ? "active" : ""}" data-recap-filter="listening">🎧 Listening</button>
             <button type="button" class="step-tab ${state.recapFilter === "reading" ? "active" : ""}" data-recap-filter="reading">📖 Reading</button>
             <button type="button" class="step-tab ${state.recapFilter === "writing" ? "active" : ""}" data-recap-filter="writing">✍️ Writing</button>
             <button type="button" class="step-tab ${state.recapFilter === "speaking" ? "active" : ""}" data-recap-filter="speaking">🎙️ Speaking</button>
@@ -466,7 +499,7 @@
         </div>
         ${filteredSubs.length === 0 ? `
           <div style="padding:26px; text-align:center; color:var(--muted); border:1px dashed var(--border); border-radius:10px;">
-            Belum ada latihan yang disubmit pada kategori ini. Selesaikan materi bab terlebih dahulu lalu kerjakan latihan di <strong>Reading Ch 4</strong>, <strong>Writing Ch 6</strong>, atau <strong>Speaking Ch 5</strong>.
+            Belum ada latihan yang disubmit pada kategori ini. Selesaikan materi bab terlebih dahulu lalu kerjakan latihan di <strong>Listening Ch 4</strong>, <strong>Reading Ch 4</strong>, <strong>Writing Ch 6</strong>, atau <strong>Speaking Ch 5</strong>.
           </div>
         ` : `
           <div class="data-table-wrap">
@@ -484,8 +517,8 @@
               <tbody>
                 ${filteredSubs.map((s) => {
                   const mod = s.module_id || "writing";
-                  const badgeTxt = mod === "reading" ? "📖 Reading" : mod === "speaking" ? "🎙️ Speaking" : "✍️ Writing";
-                  const detailLine = mod === "reading"
+                  const badgeTxt = mod === "listening" ? "🎧 Listening" : mod === "reading" ? "📖 Reading" : mod === "speaking" ? "🎙️ Speaking" : "✍️ Writing";
+                  const detailLine = (mod === "reading" || mod === "listening")
                     ? `${s.c1_band}/${s.cc_band} benar (${s.lr_band}%)`
                     : mod === "speaking"
                       ? `FC ${s.c1_band} • LR ${s.cc_band} • GRA ${s.lr_band} • PR ${s.gra_band}`
@@ -496,7 +529,7 @@
                       <td><span class="band-pill ${mod === "speaking" ? "band-high" : "band-mid"}" style="font-family:inherit;">${badgeTxt}</span></td>
                       <td>
                         <div style="font-weight:700; color:var(--navy);">${escapeHtml(s.task_title)}</div>
-                        <div style="font-size:0.75rem; color:var(--muted);">${mod === "reading" ? `${s.cc_band} soal` : `${s.word_count} kata`}${s.duration_seconds ? ` • ${s.duration_seconds}s` : ""}</div>
+                        <div style="font-size:0.75rem; color:var(--muted);">${(mod === "reading" || mod === "listening") ? `${s.cc_band} soal` : `${s.word_count} kata`}${s.duration_seconds ? ` • ${s.duration_seconds}s` : ""}</div>
                       </td>
                       <td><span class="band-pill ${bandClass(s.overall_band)}">${s.overall_band.toFixed(1)}</span></td>
                       <td style="font-size:0.8rem; font-family:'JetBrains Mono',monospace;">${detailLine}</td>
@@ -511,7 +544,10 @@
       </div>
     `;
 
-    $("#btn-continue-learning").addEventListener("click", () => navigate(`reading:${nextRd.id}`));
+    $("#btn-continue-learning").addEventListener("click", () => navigate(`listening:${nextLs.id}`));
+    $("#dash-open-listening").addEventListener("click", () => navigate("listening-overview"));
+    const ls4Btn = $("#dash-open-ls4");
+    if (ls4Btn && !ls4Btn.disabled) ls4Btn.addEventListener("click", () => navigate("listening:ls4"));
     $("#dash-open-reading").addEventListener("click", () => navigate("reading-overview"));
     const rd4Btn = $("#dash-open-rd4");
     if (rd4Btn && !rd4Btn.disabled) rd4Btn.addEventListener("click", () => navigate("reading:rd4"));
@@ -538,27 +574,34 @@
     });
   }
 
-  // --- View 2: Unified Module Overview (Reading, Writing, or Speaking) ---
+  // --- View 2: Unified Module Overview (Listening, Reading, Writing, or Speaking) ---
   function renderModuleOverview(moduleKey) {
+    const isLs = moduleKey === "listening";
     const isRd = moduleKey === "reading";
     const isSp = moduleKey === "speaking";
-    const modDef = isRd ? window.IELTS_READING_MODULE : isSp ? window.IELTS_SPEAKING_MODULE : window.IELTS_WRITING_MODULE;
+    const modDef = isLs ? window.IELTS_LISTENING_MODULE : isRd ? window.IELTS_READING_MODULE : isSp ? window.IELTS_SPEAKING_MODULE : window.IELTS_WRITING_MODULE;
     const mp = state.progress.modules[moduleKey];
-    const bannerStyle = isRd
-      ? "background:linear-gradient(120deg, #3b1d7a 0%, #13294b 100%);"
-      : isSp
-        ? "background:linear-gradient(120deg, #0d4a44 0%, #13294b 100%);"
-        : "";
-    const kicker = isRd
-      ? "IELTS ACADEMIC READING PREPARATION MODULE"
-      : isSp
-        ? "IELTS SPEAKING PREPARATION MODULE"
-        : "IELTS WRITING PREPARATION MODULE";
-    const desc = isRd
-      ? "Setiap bab harus diselesaikan secara berurutan sebelum melanjutkan ke bab berikutnya. Bab 4 berisi 12 teks bacaan autentik (64 soal) dengan auto-grading dan pembahasan berbasis bukti paragraf."
-      : isSp
-        ? "Setiap bab harus diselesaikan secara berurutan sebelum melanjutkan ke bab berikutnya. Bab 5 berisi 5 set latihan mock interview lengkap dengan tombol rekam suara & AI Speaking Examiner."
-        : "Setiap bab harus diselesaikan secara berurutan sebelum melanjutkan ke bab berikutnya. Bab 6 berisi 10 latihan autentik dengan AI Writing Examiner.";
+    const bannerStyle = isLs
+      ? "background:linear-gradient(120deg, #92400e 0%, #13294b 100%);"
+      : isRd
+        ? "background:linear-gradient(120deg, #3b1d7a 0%, #13294b 100%);"
+        : isSp
+          ? "background:linear-gradient(120deg, #0d4a44 0%, #13294b 100%);"
+          : "";
+    const kicker = isLs
+      ? "IELTS LISTENING PREPARATION MODULE"
+      : isRd
+        ? "IELTS ACADEMIC READING PREPARATION MODULE"
+        : isSp
+          ? "IELTS SPEAKING PREPARATION MODULE"
+          : "IELTS WRITING PREPARATION MODULE";
+    const desc = isLs
+      ? "Setiap bab harus diselesaikan secara berurutan sebelum melanjutkan ke bab berikutnya. Bab 4 berisi 9 rekaman audio autentik Cambridge IELTS (52 soal) dengan pemutar tersinkronisasi, tombol Quick-Jump, dan pembahasan timestamp."
+      : isRd
+        ? "Setiap bab harus diselesaikan secara berurutan sebelum melanjutkan ke bab berikutnya. Bab 4 berisi 12 teks bacaan autentik (64 soal) dengan auto-grading dan pembahasan berbasis bukti paragraf."
+        : isSp
+          ? "Setiap bab harus diselesaikan secara berurutan sebelum melanjutkan ke bab berikutnya. Bab 5 berisi 5 set latihan mock interview lengkap dengan tombol rekam suara & AI Speaking Examiner."
+          : "Setiap bab harus diselesaikan secara berurutan sebelum melanjutkan ke bab berikutnya. Bab 6 berisi 10 latihan autentik dengan AI Writing Examiner.";
 
     $("#view-container").innerHTML = `
       <div class="chapter-header-banner" style="${bannerStyle}">
@@ -597,16 +640,18 @@
     });
   }
 
-  // --- View 3: Unified Lesson Chapter (Reading Ch 1–3, Writing Ch 1–5, Speaking Ch 1–4) ---
+  // --- View 3: Unified Lesson Chapter (Listening Ch 1–3, Reading Ch 1–3, Writing Ch 1–5, Speaking Ch 1–4) ---
   function renderLessonView(moduleKey, ch) {
+    const isLs = moduleKey === "listening";
     const isRd = moduleKey === "reading";
     const isSp = moduleKey === "speaking";
-    const modDef = isRd ? window.IELTS_READING_MODULE : isSp ? window.IELTS_SPEAKING_MODULE : window.IELTS_WRITING_MODULE;
+    const modDef = isLs ? window.IELTS_LISTENING_MODULE : isRd ? window.IELTS_READING_MODULE : isSp ? window.IELTS_SPEAKING_MODULE : window.IELTS_WRITING_MODULE;
     const mp = state.progress.modules[moduleKey];
     const isDone = mp.completed_chapters.includes(ch.id);
     const nextCh = modDef.chapters.find((c) => c.number === ch.number + 1);
     const prevCh = modDef.chapters.find((c) => c.number === ch.number - 1);
     const bodyHtml = (() => {
+      if (isLs) return window.ListeningRenderer.renderLessonChapter(ch.id, state.lang);
       if (isRd) return window.ReadingRenderer.renderLessonChapter(ch.id, state.lang);
       if (state.lang === "id" && window.IELTS_ID_RENDERER) {
         return isSp
@@ -617,15 +662,17 @@
         ? window.SpeakingRenderer.renderLessonChapter(ch.id)
         : window.ChaptersRenderer.renderLessonChapter(ch.id);
     })();
-    const bannerStyle = isRd
-      ? "background:linear-gradient(120deg, #3b1d7a 0%, #13294b 100%);"
-      : isSp
-        ? "background:linear-gradient(120deg, #0d4a44 0%, #13294b 100%);"
-        : "";
+    const bannerStyle = isLs
+      ? "background:linear-gradient(120deg, #92400e 0%, #13294b 100%);"
+      : isRd
+        ? "background:linear-gradient(120deg, #3b1d7a 0%, #13294b 100%);"
+        : isSp
+          ? "background:linear-gradient(120deg, #0d4a44 0%, #13294b 100%);"
+          : "";
 
     $("#view-container").innerHTML = `
       <div class="chapter-header-banner" style="${bannerStyle}">
-        <div class="chapter-kicker">${isRd ? "READING" : isSp ? "SPEAKING" : "WRITING"} MODULE • CHAPTER ${ch.number} OF ${modDef.chapters.length}</div>
+        <div class="chapter-kicker">${isLs ? "LISTENING" : isRd ? "READING" : isSp ? "SPEAKING" : "WRITING"} MODULE • CHAPTER ${ch.number} OF ${modDef.chapters.length}</div>
         <h2>${escapeHtml(ch.title)}</h2>
         <p>${escapeHtml(ch.tagline)}</p>
       </div>
@@ -1706,9 +1753,222 @@
     }
   }
 
+  // --- View: Listening Chapter 4 Synced Audio Practice Studio (9 Tracks & 52 Timestamped Keys) ---
+  function renderListeningResultHtml(res, title, enableJump = false) {
+    return `
+      <div class="feedback-panel">
+        <div class="feedback-top">
+          <div style="flex:1;">
+            <div style="font-size:0.75rem; font-weight:800; color:var(--amber); letter-spacing:0.06em; text-transform:uppercase;">🎧 VERIFIED LISTENING ANSWER KEY &amp; TIMESTAMPED EVIDENCE</div>
+            <h3 style="font-size:1.2rem; color:var(--navy); font-weight:800; margin:4px 0;">${escapeHtml(title)}</h3>
+            <p style="font-size:0.92rem; color:#334155;">Skor Anda: <strong>${res.correct_count} dari ${res.total_questions} benar (${res.accuracy_percent}%)</strong>. ${enableJump ? "Klik tombol timestamp ▶ pada tabel untuk langsung memutar ulang bagian audio buktinya." : ""}</p>
+          </div>
+          <div class="overall-band-box" style="background:linear-gradient(135deg, #92400e 0%, #13294b 100%);">
+            <div class="overall-band-label">EST. LISTENING BAND</div>
+            <div class="overall-band-num">${Number(res.overall_band).toFixed(1)}</div>
+            <div style="font-size:0.74rem; color:#cbd5e1; margin-top:3px;">${res.correct_count}/${res.total_questions} correct</div>
+          </div>
+        </div>
+        <div class="data-table-wrap">
+          <table class="data-table teal-head">
+            <thead>
+              <tr>
+                <th style="width:52px;">Q#</th>
+                <th style="width:125px;">Jawaban Anda</th>
+                <th style="width:145px;">Kunci Resmi</th>
+                <th>Timestamp, Bukti Audio &amp; Analisis Distractor</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${(res.items || []).map((it) => `
+                <tr>
+                  <td><strong>${escapeHtml(it.qNum)}</strong></td>
+                  <td><span class="band-pill ${it.isCorrect ? "band-high" : "band-low"}" style="font-family:inherit;">${it.isCorrect ? "✓" : "✕"} ${escapeHtml(it.userAnswer)}</span></td>
+                  <td><strong>${escapeHtml(it.officialAnswer)}</strong></td>
+                  <td style="font-size:0.84rem;">
+                    ${enableJump && it.timestampSec !== null && it.timestampSec !== undefined
+                      ? `<button type="button" class="btn btn-outline btn-sm" data-jump-sec="${it.timestampSec}" style="margin-right:6px; padding:2px 8px; font-size:0.74rem;">▶ ${formatTime(it.timestampSec)}</button>`
+                      : ""}
+                    ${escapeHtml(it.explanation)}
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderListeningChapter4Studio() {
+    const sets = window.IELTS_LISTENING_SETS || [];
+    const active = sets.find((s) => s.id === state.selectedListeningSetId) || sets[0];
+    const doneIds = new Set(state.progress.submissions.map((s) => s.task_id));
+
+    const inputsHtml = active.questions.map((q) => {
+      if (active.options && active.options.length) {
+        return `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:#fff;">
+            <label for="ls-ans-${q.qNum}" style="font-weight:800; color:var(--navy); min-width:56px;">Q${escapeHtml(q.qNum)}</label>
+            <select id="ls-ans-${q.qNum}" data-ls-q="${escapeHtml(q.qNum)}" style="flex:1; padding:7px 10px; border:1px solid #cbd5e1; border-radius:7px; font-family:inherit; font-size:0.88rem;">
+              <option value="">-- Pilih huruf --</option>
+              ${active.options.map((opt) => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`).join("")}
+            </select>
+          </div>
+        `;
+      }
+      return `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:#fff;">
+          <label for="ls-ans-${q.qNum}" style="font-weight:800; color:var(--navy); min-width:56px;">Q${escapeHtml(q.qNum)}</label>
+          <input id="ls-ans-${q.qNum}" data-ls-q="${escapeHtml(q.qNum)}" type="text" placeholder="Ketik kata/angka persis dari audio..." style="flex:1; padding:7px 10px; border:1px solid #cbd5e1; border-radius:7px; font-family:inherit; font-size:0.88rem;" />
+        </div>
+      `;
+    }).join("");
+
+    $("#view-container").innerHTML = `
+      <div class="chapter-header-banner" style="background:linear-gradient(120deg, #92400e 0%, #13294b 100%);">
+        <div class="chapter-kicker">LISTENING CHAPTER 4 • GUIDED PRACTICE BANK WITH SYNCED AUDIO (9 TRACKS &amp; 52 KEYS)</div>
+        <h2>🎧 Interactive IELTS Listening Audio Studio</h2>
+        <p>Pilih salah satu dari 9 track Cambridge IELTS autentik, putar audio langsung di pemutar tersinkronisasi (gunakan tombol <strong>Quick-Jump</strong> pada Track 03 &amp; Track 06), isi jawaban, lalu klik <strong>Submit</strong> untuk penilaian otomatis &amp; bukti timestamp.</p>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-title">Pilih Audio Track Latihan (Track 01–09)</div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:8px; margin-top:10px;">
+          ${sets.map((s) => `
+            <button type="button" class="practice-task-btn ${s.id === active.id ? "active" : ""}" data-ls-set="${s.id}">
+              <div>
+                <div style="font-size:0.68rem; font-weight:800; color:var(--amber);">TRACK 0${s.num} • ${escapeHtml(s.typeLabel)}</div>
+                <div style="font-size:0.83rem; font-weight:700; color:var(--navy);">${escapeHtml(s.title)}</div>
+                <div style="font-size:0.72rem; color:var(--muted);">${escapeHtml(s.partLabel)} • ${escapeHtml(s.duration)}</div>
+              </div>
+              <span style="font-size:0.8rem;">${doneIds.has(s.id) ? "✅" : `${s.questions.length}Q`}</span>
+            </button>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="audio-sample-card" style="margin-bottom:18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+          <div>
+            <div style="font-size:0.74rem; font-weight:800; color:#fde68a; letter-spacing:0.06em; text-transform:uppercase;">🎧 AUDIO TRACK 0${active.num} • ${escapeHtml(active.partLabel)} • DURATION ${escapeHtml(active.duration)}</div>
+            <div style="font-weight:800; font-size:1.08rem; color:#fff;">${escapeHtml(active.title)}</div>
+            <div style="font-size:0.82rem; color:#cbd5e1; margin-top:2px;">${escapeHtml(active.stopNote)}</div>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            ${active.startOffsetSec > 0 ? `<button type="button" id="btn-ls-quick-jump" class="btn btn-primary btn-sm">⚡ Jump to ${escapeHtml(active.startOffsetLabel)}</button>` : ""}
+            <button type="button" class="btn btn-sm speed-btn" data-ls-rate="0.85">0.85x</button>
+            <button type="button" class="btn btn-sm speed-btn active" data-ls-rate="1">1.0x</button>
+            <button type="button" class="btn btn-sm speed-btn" data-ls-rate="1.2">1.2x</button>
+          </div>
+        </div>
+        <audio id="ls-audio-player" controls preload="metadata" style="width:100%; height:42px;" src="${active.audio}"></audio>
+      </div>
+
+      <div class="studio-split">
+        <div class="card rd-passage-pane">
+          <div class="prompt-badge" style="color:var(--amber);">${escapeHtml(active.typeLabel)} • ${escapeHtml(active.partLabel)}</div>
+          ${active.mapImage ? `<div class="figure-box" style="margin-top:4px;"><img src="${active.mapImage}" alt="Minster Park Map" /></div>` : ""}
+          <div class="rd-q-box" style="margin-bottom:0;">
+            ${formatReadingQuestionBlock(active)}
+          </div>
+        </div>
+
+        <div>
+          <div class="studio-toolbar" style="background:#92400e;">
+            <span style="font-weight:800; font-size:0.9rem;">📝 Lembar Jawaban (${escapeHtml(active.partLabel)})</span>
+            <span class="word-counter-pill" style="color:#fff;">${active.questions.length} Questions</span>
+          </div>
+          <div class="card rd-qa-pane">
+            <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;">
+              ${inputsHtml}
+            </div>
+            <div style="display:flex; justify-content:flex-end;">
+              <button type="button" id="btn-submit-listening" class="btn btn-primary">✅ Submit &amp; Periksa Jawaban</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="ls-result-host"></div>
+    `;
+
+    const audioEl = $("#ls-audio-player");
+    const bindJumpButtons = () => {
+      $$("[data-jump-sec]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const sec = Number(btn.dataset.jumpSec);
+          if (audioEl) {
+            audioEl.currentTime = sec;
+            audioEl.play().catch(() => {});
+            audioEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        });
+      });
+    };
+
+    const qjBtn = $("#btn-ls-quick-jump");
+    if (qjBtn && audioEl) {
+      qjBtn.addEventListener("click", () => {
+        audioEl.currentTime = active.startOffsetSec;
+        audioEl.play().catch(() => {});
+        showToast(`Melompat ke ${active.startOffsetLabel} — selamat mendengarkan!`);
+      });
+    }
+
+    $$("[data-ls-rate]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (audioEl) audioEl.playbackRate = Number(btn.dataset.lsRate);
+        $$("[data-ls-rate]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    $$("[data-ls-set]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.selectedListeningSetId = btn.dataset.lsSet;
+        state.lastListeningResult = null;
+        renderListeningChapter4Studio();
+      });
+    });
+
+    $("#btn-submit-listening").addEventListener("click", async () => {
+      const answers = {};
+      $$("[data-ls-q]").forEach((el) => {
+        answers[el.dataset.lsQ] = el.value;
+      });
+      try {
+        const res = await api("/api/listening/submit", {
+          method: "POST",
+          body: JSON.stringify({
+            set_id: active.id,
+            answers,
+            duration_seconds: audioEl ? Math.round(audioEl.currentTime || 0) : 0
+          })
+        });
+        state.progress = res.progress;
+        state.lastListeningResult = res.feedback;
+        renderSidebar();
+        $("#ls-result-host").innerHTML = renderListeningResultHtml(res.feedback, `Track 0${active.num}: ${active.title}`, true);
+        bindJumpButtons();
+        $("#ls-result-host").scrollIntoView({ behavior: "smooth", block: "start" });
+        showToast(`Skor Listening: ${res.feedback.correct_count}/${res.feedback.total_questions} (Est. Band ${res.feedback.overall_band.toFixed(1)})`);
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    if (state.lastListeningResult) {
+      $("#ls-result-host").innerHTML = renderListeningResultHtml(state.lastListeningResult, `Track 0${active.num}: ${active.title}`, true);
+      bindJumpButtons();
+    }
+  }
+
   function openFeedbackModal(sub) {
     $("#feedback-modal-title").textContent = `Rekap Latihan — ${sub.task_title}`;
-    if ((sub.module_id || "") === "reading") {
+    if ((sub.module_id || "") === "listening") {
+      $("#feedback-modal-body").innerHTML = renderListeningResultHtml(sub.feedback, sub.task_title, false);
+    } else if ((sub.module_id || "") === "reading") {
       $("#feedback-modal-body").innerHTML = renderReadingResultHtml(sub.feedback, sub.task_title);
     } else {
       $("#feedback-modal-body").innerHTML = `
