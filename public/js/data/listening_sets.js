@@ -184,11 +184,10 @@ window.IELTS_LISTENING_SETS = [
     "typeLabel": "Type 3: Map Labelling",
     "title": "Minster Park Guided Map Tour",
     "partLabel": "Part 2 (Q15–20)",
-    "duration": "07:02",
-    "audio": "assets/listening/Track_03_Type3_Map_Labelling_Minster_Park.mp3",
-    "startOffsetSec": 227,
-    "startOffsetLabel": "03:47",
-    "stopNote": "OFFSET ALERT: Start at 03:47! Q15–20 instructions begin at 03:47 (map directions at 04:30).",
+    "duration": "03:16",
+    "audio": "assets/listening/Track_03_Type3_Map_Labelling_Minster_Park.mp3?v=trim347",
+    "startOffsetSec": 0,
+    "stopNote": "Audio sudah dipotong langsung mulai dari instruksi Q15–20 (00:00; petunjuk peta dimulai di 00:43).",
     "mapImage": "assets/listening_minster_park_map.png",
     "options": [
       "A",
@@ -217,8 +216,8 @@ window.IELTS_LISTENING_SETS = [
         "accepted": [
           "e"
         ],
-        "explanation": "[04:51–05:04] The speaker explains that the statue of Diane Gosforth is located 'immediately to the north of the Lily pond'. Checking the compass arrow ('N' at top), the circular alcove directly above the Lily pond is E (not F, which sits by East gate).",
-        "timestampSec": 291
+        "explanation": "[01:04–01:17] The speaker explains that the statue of Diane Gosforth is located 'immediately to the north of the Lily pond'. Checking the compass arrow ('N' at top), the circular alcove directly above the Lily pond is E (not F, which sits by East gate).",
+        "timestampSec": 64
       },
       {
         "qNum": "16",
@@ -226,8 +225,8 @@ window.IELTS_LISTENING_SETS = [
         "accepted": [
           "c"
         ],
-        "explanation": "[05:08] The wooden sculptures are placed along the curved path in the north-east area of the park, near the river and north of East gate—identifying position C.",
-        "timestampSec": 308
+        "explanation": "[01:21] The wooden sculptures are placed along the curved path in the north-east area of the park, near the river and north of East gate—identifying position C.",
+        "timestampSec": 81
       },
       {
         "qNum": "17",
@@ -235,8 +234,8 @@ window.IELTS_LISTENING_SETS = [
         "accepted": [
           "b"
         ],
-        "explanation": "[05:23] The playground is located right alongside the northern edge near the River, where the central path running north from the Lily pond meets the upper path—position B.",
-        "timestampSec": 323
+        "explanation": "[01:36] The playground is located right alongside the northern edge near the River, where the central path running north from the Lily pond meets the upper path—position B.",
+        "timestampSec": 96
       },
       {
         "qNum": "18",
@@ -244,8 +243,8 @@ window.IELTS_LISTENING_SETS = [
         "accepted": [
           "a"
         ],
-        "explanation": "[05:33] The maze sits in the north-west corner of the park, reached via the small branch path leading towards the River—matching position A.",
-        "timestampSec": 333
+        "explanation": "[01:46] The maze sits in the north-west corner of the park, reached via the small branch path leading towards the River—matching position A.",
+        "timestampSec": 106
       },
       {
         "qNum": "19",
@@ -253,8 +252,8 @@ window.IELTS_LISTENING_SETS = [
         "accepted": [
           "g"
         ],
-        "explanation": "[05:50] The tennis courts are located in the far south-west corner of the park, tucked into the bend of the path between West gate and South gate—position G.",
-        "timestampSec": 350
+        "explanation": "[02:03] The tennis courts are located in the far south-west corner of the park, tucked into the bend of the path between West gate and South gate—position G.",
+        "timestampSec": 123
       },
       {
         "qNum": "20",
@@ -262,8 +261,8 @@ window.IELTS_LISTENING_SETS = [
         "accepted": [
           "d"
         ],
-        "explanation": "[06:05] The fitness area is situated just to the west of the Lily pond, immediately south of the horizontal path coming in from West gate—matching position D.",
-        "timestampSec": 365
+        "explanation": "[02:18] The fitness area is situated just to the west of the Lily pond, immediately south of the horizontal path coming in from West gate—matching position D.",
+        "timestampSec": 138
       }
     ]
   },
