@@ -2067,3 +2067,213 @@ html[data-theme="dark"] .ls-map-q-select {
     grid-template-columns: 1fr;
   }
 }
+
+/* Vocabulary Chapter 5 Practice Lab */
+.vc-timer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  border-radius: 12px;
+  background: linear-gradient(120deg, #0369a1 0%, #13294b 100%);
+  box-shadow: 0 6px 18px rgba(3, 105, 161, 0.22);
+  position: sticky;
+  top: 72px;
+  z-index: 15;
+}
+
+.vc-timer-pill {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.vc-timer-pill.danger {
+  background: #dc2626;
+  border-color: #fca5a5;
+}
+
+.vc-match-opt-box,
+.vc-word-bank {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.vc-match-opt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 8px 14px;
+}
+
+.vc-match-opt-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--ink);
+  line-height: 1.4;
+}
+
+.vc-opt-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: #0369a1;
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.76rem;
+  flex-shrink: 0;
+}
+
+.vc-bank-pill {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+.vc-q-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: #fff;
+}
+
+.vc-blank-slot {
+  display: inline-block;
+  padding: 0 6px;
+  margin: 0 2px;
+  border-bottom: 2px dashed #0369a1;
+  color: #0369a1;
+  font-weight: 800;
+}
+
+.vc-fill-select {
+  width: 100%;
+  max-width: 380px;
+  padding: 8px 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: #fff;
+  color: var(--navy);
+}
+
+.vc-answer-zone {
+  min-height: 46px;
+  padding: 8px 10px;
+  border: 2px dashed #94a3b8;
+  border-radius: 9px;
+  background: #f8fafc;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.vc-answer-placeholder {
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-style: italic;
+}
+
+.vc-chip-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.vc-chip {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: var(--navy);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.vc-chip:hover:not(:disabled) {
+  border-color: #0369a1;
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.vc-chip.used {
+  opacity: 0.35;
+  cursor: default;
+  text-decoration: line-through;
+}
+
+.vc-placed-chip {
+  padding: 5px 11px;
+  border-radius: 7px;
+  border: 1px solid #0369a1;
+  background: #0369a1;
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.vc-placed-chip:hover {
+  background: #0284c7;
+}
+
+html[data-theme="dark"] .vc-match-opt-box,
+html[data-theme="dark"] .vc-word-bank,
+html[data-theme="dark"] .vc-q-card {
+  background: #0f172a;
+  border-color: var(--border);
+}
+
+html[data-theme="dark"] .vc-answer-zone {
+  background: #1e293b;
+  border-color: #475569;
+}
+
+html[data-theme="dark"] .vc-chip {
+  background: #1e293b;
+  border-color: #475569;
+  color: #f1f5f9;
+}
+
+html[data-theme="dark"] .vc-chip:hover:not(:disabled) {
+  background: #0c4a6e;
+  border-color: #38bdf8;
+  color: #e0f2fe;
+}
+
+html[data-theme="dark"] .vc-bank-pill {
+  background: #0c4a6e;
+  color: #bae6fd;
+}
+
+html[data-theme="dark"] .vc-fill-select {
+  background: #1e293b;
+  border-color: #475569;
+  color: #f1f5f9;
+}
