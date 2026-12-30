@@ -1629,7 +1629,7 @@
       </div>
 
       <div class="studio-split">
-        <div class="card" style="max-height:760px; overflow-y:auto;">
+        <div class="card rd-passage-pane">
           <div class="prompt-badge" style="color:var(--purple);">${escapeHtml(active.headerBanner)}</div>
           <h3 style="font-size:1.22rem; color:var(--navy); font-weight:800; margin-bottom:12px;">${escapeHtml(active.title)}</h3>
           ${active.paragraphs.map((para) => `<p style="font-size:0.92rem; line-height:1.72; margin-bottom:11px; color:#1e293b;">${escapeHtml(para)}</p>`).join("")}
@@ -1645,7 +1645,7 @@
             <span class="word-counter-pill" style="color:#fff;">${active.questions.length} Questions</span>
           </div>
 
-          <div class="card" style="border-radius:0 0 10px 10px; border-top:none;">
+          <div class="card rd-qa-pane">
             ${active.diagram ? `<div class="figure-box" style="margin-top:0;"><img src="${active.diagram}" alt="Diagram for Question Type 10" /></div>` : ""}
             <div class="rd-q-box">
               ${formatReadingQuestionBlock(active)}
