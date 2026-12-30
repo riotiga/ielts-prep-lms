@@ -9,7 +9,8 @@ window.LocalLMSBackend = (() => {
     listening: ["ls1", "ls2", "ls3", "ls4"],
     reading: ["rd1", "rd2", "rd3", "rd4"],
     writing: ["ch1", "ch2", "ch3", "ch4", "ch5", "ch6"],
-    speaking: ["sp1", "sp2", "sp3", "sp4", "sp5"]
+    speaking: ["sp1", "sp2", "sp3", "sp4", "sp5"],
+    vocabulary: ["vc1", "vc2", "vc3", "vc4"]
   };
 
   const load = (k, fallback) => {
@@ -494,7 +495,7 @@ ${essayText}
     const buildMod = (modKey) => {
       const order = CHAPTER_ORDERS[modKey];
       const completed = order.filter((id) => Boolean(userProg[id]));
-      const unlocked = order.filter((id, idx) => idx === 0 || Boolean(userProg[order[idx - 1]]));
+      const unlocked = [...order];
       return {
         status: "active",
         completed_chapters: completed,
@@ -508,6 +509,7 @@ ${essayText}
     const readingMod = buildMod("reading");
     const writingMod = buildMod("writing");
     const speakingMod = buildMod("speaking");
+    const vocabMod = buildMod("vocabulary");
 
     const allSubs = load(STORE_SUBS, {});
     const subs = (allSubs[user.username] || []).slice().sort((a, b) => b.id - a.id);
@@ -549,7 +551,8 @@ ${essayText}
         listening: listeningMod,
         reading: readingMod,
         writing: writingMod,
-        speaking: speakingMod
+        speaking: speakingMod,
+        vocabulary: vocabMod
       },
       stats: {
         total_submissions: subs.length,
@@ -642,9 +645,6 @@ ${essayText}
       if (idx === -1) throw new Error("Bab tidak valid.");
       const allProg = load(STORE_PROGRESS, {});
       const userProg = allProg[user.username] || {};
-      if (idx > 0 && !userProg[order[idx - 1]]) {
-        throw new Error("Selesaikan bab sebelumnya terlebih dahulu sebelum melanjutkan.");
-      }
       userProg[chId] = userProg[chId] || new Date().toISOString();
       allProg[user.username] = userProg;
       save(STORE_PROGRESS, allProg);
@@ -660,7 +660,6 @@ ${essayText}
 
       const allProg = load(STORE_PROGRESS, {});
       const userProg = allProg[user.username] || {};
-      if (!userProg.ls3) throw new Error("Selesaikan Listening Chapter 1–3 terlebih dahulu untuk membuka Chapter 4.");
 
       const norm = (s) => String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
       let correctCount = 0;
@@ -776,7 +775,6 @@ ${essayText}
 
       const allProg = load(STORE_PROGRESS, {});
       const userProg = allProg[user.username] || {};
-      if (!userProg.rd3) throw new Error("Selesaikan Reading Chapter 1–3 terlebih dahulu untuk membuka Chapter 4.");
 
       const norm = (s) => String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
       let correctCount = 0;
@@ -871,7 +869,6 @@ ${essayText}
 
       const allProg = load(STORE_PROGRESS, {});
       const userProg = allProg[user.username] || {};
-      if (!userProg.sp4) throw new Error("Selesaikan Speaking Chapter 1–4 terlebih dahulu untuk membuka Chapter 5.");
 
       const feedback = await window.SpeakingEvaluator.evaluate({
         set, partNumber, transcript, durationSec, audioBase64, audioMime, avgConfidence, apiKey
@@ -921,7 +918,6 @@ ${essayText}
 
       const allProg = load(STORE_PROGRESS, {});
       const userProg = allProg[user.username] || {};
-      if (!userProg.ch5) throw new Error("Selesaikan Chapter 1–5 terlebih dahulu untuk membuka Chapter 6.");
 
       const wc = (essayText.match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g) || []).length;
       let feedback;

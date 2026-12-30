@@ -237,10 +237,11 @@
 
   // --- Sidebar & Navigation ---
   function renderSidebar() {
-    const ls = state.progress.modules.listening || { completed_chapters: [], unlocked_chapters: ["ls1"], total_chapters: 4, completion_percent: 0 };
-    const rd = state.progress.modules.reading || { completed_chapters: [], unlocked_chapters: ["rd1"], total_chapters: 4, completion_percent: 0 };
+    const ls = state.progress.modules.listening || { completed_chapters: [], unlocked_chapters: ["ls1", "ls2", "ls3", "ls4"], total_chapters: 4, completion_percent: 0 };
+    const rd = state.progress.modules.reading || { completed_chapters: [], unlocked_chapters: ["rd1", "rd2", "rd3", "rd4"], total_chapters: 4, completion_percent: 0 };
     const w = state.progress.modules.writing;
-    const sp = state.progress.modules.speaking || { completed_chapters: [], unlocked_chapters: ["sp1"], total_chapters: 5, completion_percent: 0 };
+    const sp = state.progress.modules.speaking || { completed_chapters: [], unlocked_chapters: ["sp1", "sp2", "sp3", "sp4", "sp5"], total_chapters: 5, completion_percent: 0 };
+    const vc = state.progress.modules.vocabulary || { completed_chapters: [], unlocked_chapters: ["vc1", "vc2", "vc3", "vc4"], total_chapters: 4, completion_percent: 0 };
     const lsPctEl = $("#sidebar-listening-pct");
     if (lsPctEl) lsPctEl.textContent = `${ls.completion_percent}%`;
     const rdPctEl = $("#sidebar-reading-pct");
@@ -248,17 +249,18 @@
     $("#sidebar-writing-pct").textContent = `${w.completion_percent}%`;
     const spPctEl = $("#sidebar-speaking-pct");
     if (spPctEl) spPctEl.textContent = `${sp.completion_percent}%`;
+    const vcPctEl = $("#sidebar-vocabulary-pct");
+    if (vcPctEl) vcPctEl.textContent = `${vc.completion_percent}%`;
 
     const buildSubnav = (hostEl, moduleKey, chapters, modProgress) => {
       if (!hostEl) return;
       hostEl.innerHTML = chapters.map((ch) => {
         const isDone = modProgress.completed_chapters.includes(ch.id);
-        const isUnlocked = modProgress.unlocked_chapters.includes(ch.id);
         const isActive = state.currentView === `${moduleKey}:${ch.id}`;
-        const icon = isDone ? "✅" : isUnlocked ? (moduleKey === "listening" ? "🎧" : moduleKey === "speaking" ? "🎙️" : moduleKey === "reading" ? "📖" : "✍️") : "🔒";
+        const icon = isDone ? "✅" : (moduleKey === "listening" ? "🎧" : moduleKey === "speaking" ? "🎙️" : moduleKey === "reading" ? "📖" : moduleKey === "vocabulary" ? "📚" : "✍️");
         return `
-          <button class="subnav-item ${isActive ? "active" : ""} ${isDone ? "completed" : ""} ${!isUnlocked ? "locked" : ""}"
-            data-mod-nav="${moduleKey}:${ch.id}" ${!isUnlocked ? 'title="Selesaikan bab sebelumnya terlebih dahulu"' : ""}>
+          <button class="subnav-item ${isActive ? "active" : ""} ${isDone ? "completed" : ""}"
+            data-mod-nav="${moduleKey}:${ch.id}">
             <span class="subnav-status">${icon}</span>
             <span>Ch ${ch.number}: ${escapeHtml(ch.title.split(" (")[0])}</span>
           </button>
@@ -268,11 +270,6 @@
       hostEl.querySelectorAll("[data-mod-nav]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const [mKey, chId] = btn.dataset.modNav.split(":");
-          const mp = state.progress.modules[mKey];
-          if (!mp.unlocked_chapters.includes(chId)) {
-            showToast("Selesaikan bab sebelumnya terlebih dahulu untuk membuka bab ini.");
-            return;
-          }
           navigate(`${mKey}:${chId}`);
         });
       });
@@ -282,6 +279,9 @@
     buildSubnav($("#sidebar-reading-chapters"), "reading", window.IELTS_READING_MODULE.chapters, rd);
     buildSubnav($("#sidebar-writing-chapters"), "writing", window.IELTS_WRITING_MODULE.chapters, w);
     buildSubnav($("#sidebar-speaking-chapters"), "speaking", window.IELTS_SPEAKING_MODULE.chapters, sp);
+    if (window.IELTS_VOCABULARY_MODULE) {
+      buildSubnav($("#sidebar-vocabulary-chapters"), "vocabulary", window.IELTS_VOCABULARY_MODULE.chapters, vc);
+    }
 
     $$(".nav-item[data-nav]").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.nav === state.currentView);
@@ -311,6 +311,9 @@
     } else if (view === "speaking-overview") {
       $("#topbar-breadcrumb").textContent = "Speaking Module — Daftar Bab";
       renderModuleOverview("speaking");
+    } else if (view === "vocabulary-overview") {
+      $("#topbar-breadcrumb").textContent = "Vocabulary & Lexical Supplement — Daftar Bab";
+      renderModuleOverview("vocabulary");
     } else if (view.startsWith("listening:")) {
       const chId = view.split(":")[1];
       const ch = window.IELTS_LISTENING_MODULE.chapters.find((c) => c.id === chId);
@@ -335,6 +338,11 @@
       $("#topbar-breadcrumb").textContent = `Speaking Module / Chapter ${ch.number}: ${ch.title}`;
       if (chId === "sp5") renderSpeakingChapter5Studio();
       else renderLessonView("speaking", ch);
+    } else if (view.startsWith("vocabulary:")) {
+      const chId = view.split(":")[1];
+      const ch = window.IELTS_VOCABULARY_MODULE.chapters.find((c) => c.id === chId);
+      $("#topbar-breadcrumb").textContent = `Vocabulary Supplement / Chapter ${ch.number}: ${ch.title}`;
+      renderLessonView("vocabulary", ch);
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -344,15 +352,16 @@
     const ls = state.progress.modules.listening || { completed_chapters: [], unlocked_chapters: ["ls1"], total_chapters: 4, completion_percent: 0 };
     const rd = state.progress.modules.reading || { completed_chapters: [], unlocked_chapters: ["rd1"], total_chapters: 4, completion_percent: 0 };
     const w = state.progress.modules.writing;
-    const sp = state.progress.modules.speaking || { completed_chapters: [], unlocked_chapters: ["sp1"], total_chapters: 5, completion_percent: 0 };
+    const sp = state.progress.modules.speaking || { completed_chapters: [], unlocked_chapters: ["sp1", "sp2", "sp3", "sp4", "sp5"], total_chapters: 5, completion_percent: 0 };
+    const vc = state.progress.modules.vocabulary || { completed_chapters: [], unlocked_chapters: ["vc1", "vc2", "vc3", "vc4"], total_chapters: 4, completion_percent: 0 };
     const st = state.progress.stats;
     const allSubs = state.progress.submissions || [];
     const filteredSubs = state.recapFilter === "all"
       ? allSubs
       : allSubs.filter((s) => (s.module_id || "writing") === state.recapFilter);
 
-    const totalDone = ls.completed_chapters.length + rd.completed_chapters.length + w.completed_chapters.length + sp.completed_chapters.length;
-    const totalCh = ls.total_chapters + rd.total_chapters + w.total_chapters + sp.total_chapters;
+    const totalDone = ls.completed_chapters.length + rd.completed_chapters.length + w.completed_chapters.length + sp.completed_chapters.length + vc.completed_chapters.length;
+    const totalCh = ls.total_chapters + rd.total_chapters + w.total_chapters + sp.total_chapters + vc.total_chapters;
     const totalPct = Math.round((totalDone / Math.max(1, totalCh)) * 100);
 
     const nextLs = window.IELTS_LISTENING_MODULE.chapters.find(
@@ -374,7 +383,7 @@
         <div class="kpi-card crimson">
           <div class="kpi-label">Progress Keseluruhan</div>
           <div class="kpi-value">${totalPct}%</div>
-          <div class="kpi-sub">${totalDone} dari ${totalCh} bab (4 Modul IELTS)</div>
+          <div class="kpi-sub">${totalDone} dari ${totalCh} bab (4 Modul + Suplemen)</div>
         </div>
         <div class="kpi-card teal">
           <div class="kpi-label">Rata-Rata Band</div>
@@ -423,15 +432,13 @@
           <div>
             <span class="module-tag" style="background:var(--amber-soft); color:var(--amber);">ACTIVE MODULE • 4 CHAPTERS</span>
             <h3 style="font-size:1.12rem; color:var(--navy); font-weight:800;">🎧 IELTS Listening Preparation</h3>
-            <p class="muted-text" style="margin-top:4px;">4 bab berurutan: Format Part 1–4, 6 Tipe Soal, 10 Teknik &amp; Distractor, serta <strong>9 Audio Track Autentik (52 Soal &amp; Timestamp)</strong>.</p>
+            <p class="muted-text" style="margin-top:4px;">4 bab (akses terbuka): Format Part 1–4, 6 Tipe Soal, 10 Teknik &amp; Distractor, serta <strong>9 Audio Track Autentik (52 Soal &amp; Timestamp)</strong>.</p>
             <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${ls.completion_percent}%; background:linear-gradient(90deg, #b45309, #f59e0b);"></div></div>
             <div style="font-size:0.8rem; color:var(--muted);">${ls.completed_chapters.length}/${ls.total_chapters} bab selesai (${ls.completion_percent}%)</div>
           </div>
           <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
             <button class="btn btn-navy btn-sm" id="dash-open-listening">Buka Daftar Bab</button>
-            <button class="btn btn-outline btn-sm" id="dash-open-ls4" ${ls.unlocked_chapters.includes("ls4") ? "" : "disabled"}>
-              ${ls.unlocked_chapters.includes("ls4") ? "🎧 Buka Listening Practice" : "🔒 Selesaikan Ch 1–3"}
-            </button>
+            <button class="btn btn-outline btn-sm" id="dash-open-ls4">🎧 Buka Listening Practice</button>
           </div>
         </div>
 
@@ -439,15 +446,13 @@
           <div>
             <span class="module-tag" style="background:var(--purple-soft); color:var(--purple);">ACTIVE MODULE • 4 CHAPTERS</span>
             <h3 style="font-size:1.12rem; color:var(--navy); font-weight:800;">📖 IELTS Reading Preparation</h3>
-            <p class="muted-text" style="margin-top:4px;">4 bab berurutan: Format &amp; Skor, 11 Tipe Soal Resmi, 9 Strategi &amp; Aturan Teknis, serta <strong>12 Teks Autentik (64 Soal &amp; Pembahasan)</strong>.</p>
+            <p class="muted-text" style="margin-top:4px;">4 bab (akses terbuka): Format &amp; Skor, 11 Tipe Soal Resmi, 9 Strategi &amp; Aturan Teknis, serta <strong>12 Teks Autentik (64 Soal &amp; Pembahasan)</strong>.</p>
             <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${rd.completion_percent}%; background:linear-gradient(90deg, var(--purple), #8b5cf6);"></div></div>
             <div style="font-size:0.8rem; color:var(--muted);">${rd.completed_chapters.length}/${rd.total_chapters} bab selesai (${rd.completion_percent}%)</div>
           </div>
           <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
             <button class="btn btn-navy btn-sm" id="dash-open-reading">Buka Daftar Bab</button>
-            <button class="btn btn-outline btn-sm" id="dash-open-rd4" ${rd.unlocked_chapters.includes("rd4") ? "" : "disabled"}>
-              ${rd.unlocked_chapters.includes("rd4") ? "📖 Buka Reading Practice" : "🔒 Selesaikan Ch 1–3"}
-            </button>
+            <button class="btn btn-outline btn-sm" id="dash-open-rd4">📖 Buka Reading Practice</button>
           </div>
         </div>
 
@@ -455,15 +460,13 @@
           <div>
             <span class="module-tag">ACTIVE MODULE • 6 CHAPTERS</span>
             <h3 style="font-size:1.12rem; color:var(--navy); font-weight:800;">✍️ IELTS Writing Preparation</h3>
-            <p class="muted-text" style="margin-top:4px;">6 bab berurutan (Academic &amp; General Training) hingga 10 soal Practice Bank dengan timer, word counter, dan AI Band Examiner.</p>
+            <p class="muted-text" style="margin-top:4px;">6 bab (akses terbuka — Academic &amp; General Training) hingga 10 soal Practice Bank dengan timer, word counter, dan AI Band Examiner.</p>
             <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${w.completion_percent}%"></div></div>
             <div style="font-size:0.8rem; color:var(--muted);">${w.completed_chapters.length}/${w.total_chapters} bab selesai (${w.completion_percent}%)</div>
           </div>
           <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
             <button class="btn btn-navy btn-sm" id="dash-open-writing">Buka Daftar Bab</button>
-            <button class="btn btn-outline btn-sm" id="dash-open-ch6" ${w.unlocked_chapters.includes("ch6") ? "" : "disabled"}>
-              ${w.unlocked_chapters.includes("ch6") ? "✍️ Buka Writing Practice" : "🔒 Selesaikan Ch 1–5"}
-            </button>
+            <button class="btn btn-outline btn-sm" id="dash-open-ch6">✍️ Buka Writing Practice</button>
           </div>
         </div>
 
@@ -471,15 +474,27 @@
           <div>
             <span class="module-tag" style="background:var(--teal-soft); color:var(--teal);">ACTIVE MODULE • 5 CHAPTERS</span>
             <h3 style="font-size:1.12rem; color:var(--navy); font-weight:800;">🎙️ IELTS Speaking Preparation</h3>
-            <p class="muted-text" style="margin-top:4px;">5 bab berurutan: Format Part 1–3, Band Descriptors 0–9, 3 rekaman audio autentik + transkrip, strategi, dan <strong>Voice Recorder AI Examiner</strong>.</p>
+            <p class="muted-text" style="margin-top:4px;">5 bab (akses terbuka): Format Part 1–3, Band Descriptors 0–9, 3 rekaman audio autentik + transkrip, strategi, dan <strong>Voice Recorder AI Examiner</strong>.</p>
             <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${sp.completion_percent}%; background:linear-gradient(90deg, var(--teal), #14b8a6);"></div></div>
             <div style="font-size:0.8rem; color:var(--muted);">${sp.completed_chapters.length}/${sp.total_chapters} bab selesai (${sp.completion_percent}%)</div>
           </div>
           <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
             <button class="btn btn-teal btn-sm" id="dash-open-speaking">Buka Daftar Bab</button>
-            <button class="btn btn-outline btn-sm" id="dash-open-sp5" ${sp.unlocked_chapters.includes("sp5") ? "" : "disabled"}>
-              ${sp.unlocked_chapters.includes("sp5") ? "🎙️ Buka Speaking Practice" : "🔒 Selesaikan Ch 1–4"}
-            </button>
+            <button class="btn btn-outline btn-sm" id="dash-open-sp5">🎙️ Buka Speaking Practice</button>
+          </div>
+        </div>
+
+        <div class="card module-banner" style="grid-column: 1 / -1;">
+          <div>
+            <span class="module-tag" style="background:#e0f2fe; color:#0369a1;">SUPPLEMENTARY MODULE • 4 CHAPTERS • OPEN ACCESS</span>
+            <h3 style="font-size:1.12rem; color:var(--navy); font-weight:800;">📚 Vocabulary &amp; Lexical Supplement</h3>
+            <p class="muted-text" style="margin-top:4px;">Suplemen Lexical Resource untuk Speaking &amp; Writing: <strong>6-Step Vocabulary Method</strong>, <strong>18 Idioms Speaking</strong>, <strong>25 Phrasal Verbs</strong>, dan <strong>30 IELTS Collocations</strong> (dilengkapi pencarian &amp; filter tema).</p>
+            <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${vc.completion_percent}%; background:linear-gradient(90deg, #0369a1, #38bdf8);"></div></div>
+            <div style="font-size:0.8rem; color:var(--muted);">${vc.completed_chapters.length}/${vc.total_chapters} bab selesai (${vc.completion_percent}%)</div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
+            <button class="btn btn-navy btn-sm" id="dash-open-vocab">📚 Buka Suplemen Vocabulary</button>
+            <button class="btn btn-outline btn-sm" id="dash-open-vc4">🧩 Langsung ke 30 Collocations</button>
           </div>
         </div>
       </div>
@@ -557,7 +572,11 @@
     if (ch6Btn && !ch6Btn.disabled) ch6Btn.addEventListener("click", () => navigate("writing:ch6"));
     $("#dash-open-speaking").addEventListener("click", () => navigate("speaking-overview"));
     const sp5Btn = $("#dash-open-sp5");
-    if (sp5Btn && !sp5Btn.disabled) sp5Btn.addEventListener("click", () => navigate("speaking:sp5"));
+    if (sp5Btn) sp5Btn.addEventListener("click", () => navigate("speaking:sp5"));
+    const vcBtn = $("#dash-open-vocab");
+    if (vcBtn) vcBtn.addEventListener("click", () => navigate("vocabulary-overview"));
+    const vc4Btn = $("#dash-open-vc4");
+    if (vc4Btn) vc4Btn.addEventListener("click", () => navigate("vocabulary:vc4"));
 
     $$("[data-recap-filter]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -575,60 +594,66 @@
     });
   }
 
-  // --- View 2: Unified Module Overview (Listening, Reading, Writing, or Speaking) ---
+  // --- View 2: Unified Module Overview (Listening, Reading, Writing, Speaking, or Vocabulary) ---
   function renderModuleOverview(moduleKey) {
     const isLs = moduleKey === "listening";
     const isRd = moduleKey === "reading";
     const isSp = moduleKey === "speaking";
-    const modDef = isLs ? window.IELTS_LISTENING_MODULE : isRd ? window.IELTS_READING_MODULE : isSp ? window.IELTS_SPEAKING_MODULE : window.IELTS_WRITING_MODULE;
-    const mp = state.progress.modules[moduleKey];
+    const isVc = moduleKey === "vocabulary";
+    const modDef = isLs ? window.IELTS_LISTENING_MODULE : isRd ? window.IELTS_READING_MODULE : isSp ? window.IELTS_SPEAKING_MODULE : isVc ? window.IELTS_VOCABULARY_MODULE : window.IELTS_WRITING_MODULE;
+    const mp = state.progress.modules[moduleKey] || { completed_chapters: [], unlocked_chapters: modDef.chapters.map((c) => c.id), total_chapters: modDef.chapters.length, completion_percent: 0 };
     const bannerStyle = isLs
       ? "background:linear-gradient(120deg, #92400e 0%, #13294b 100%);"
       : isRd
         ? "background:linear-gradient(120deg, #3b1d7a 0%, #13294b 100%);"
         : isSp
           ? "background:linear-gradient(120deg, #0d4a44 0%, #13294b 100%);"
-          : "";
+          : isVc
+            ? "background:linear-gradient(120deg, #0369a1 0%, #13294b 100%);"
+            : "";
     const kicker = isLs
       ? "IELTS LISTENING PREPARATION MODULE"
       : isRd
         ? "IELTS ACADEMIC READING PREPARATION MODULE"
         : isSp
           ? "IELTS SPEAKING PREPARATION MODULE"
-          : "IELTS WRITING PREPARATION MODULE";
+          : isVc
+            ? "SUPPLEMENTARY MODULE • LEXICAL RESOURCE"
+            : "IELTS WRITING PREPARATION MODULE";
     const desc = isLs
-      ? "Setiap bab harus diselesaikan secara berurutan sebelum melanjutkan ke bab berikutnya. Bab 4 berisi 9 rekaman audio autentik Cambridge IELTS (52 soal) dengan pemutar tersinkronisasi, tombol Quick-Jump, dan pembahasan timestamp."
+      ? "Seluruh bab dapat langsung diakses sejak awal. Bab 4 berisi 9 rekaman audio autentik Cambridge IELTS (52 soal) dengan pemutar tersinkronisasi dan pembahasan timestamp."
       : isRd
-        ? "Setiap bab harus diselesaikan secara berurutan sebelum melanjutkan ke bab berikutnya. Bab 4 berisi 12 teks bacaan autentik (64 soal) dengan auto-grading dan pembahasan berbasis bukti paragraf."
+        ? "Seluruh bab dapat langsung diakses sejak awal. Bab 4 berisi 12 teks bacaan autentik (64 soal) dengan auto-grading dan pembahasan berbasis bukti paragraf."
         : isSp
-          ? "Setiap bab harus diselesaikan secara berurutan sebelum melanjutkan ke bab berikutnya. Bab 5 berisi 5 set latihan mock interview lengkap dengan tombol rekam suara & AI Speaking Examiner."
-          : "Setiap bab harus diselesaikan secara berurutan sebelum melanjutkan ke bab berikutnya. Bab 6 berisi 10 latihan autentik dengan AI Writing Examiner.";
+          ? "Seluruh bab dapat langsung diakses sejak awal. Bab 5 berisi 5 set latihan mock interview lengkap dengan tombol rekam suara & AI Speaking Examiner."
+          : isVc
+            ? "Modul suplemen mandiri untuk memperkuat Lexical Resource (25% skor Writing & Speaking): 6-Step Vocabulary Method, 18 Idioms Speaking, 25 Phrasal Verbs, dan 30 Collocations bertema."
+            : "Seluruh bab dapat langsung diakses sejak awal. Bab 6 berisi 10 latihan autentik dengan timer, word counter, dan AI Writing Examiner.";
 
     $("#view-container").innerHTML = `
       <div class="chapter-header-banner" style="${bannerStyle}">
         <div class="chapter-kicker">${kicker}</div>
-        <h2>${escapeHtml(modDef.title)} — ${modDef.chapters.length} Sequential Chapters</h2>
+        <h2>${escapeHtml(modDef.title)} — ${modDef.chapters.length} Chapters (Open Access)</h2>
         <p>${desc}</p>
       </div>
 
       <div style="display:flex; flex-direction:column; gap:12px;">
         ${modDef.chapters.map((ch) => {
           const isDone = mp.completed_chapters.includes(ch.id);
-          const isUnlocked = mp.unlocked_chapters.includes(ch.id);
           return `
-            <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; opacity:${isUnlocked ? 1 : 0.65};">
+            <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;">
               <div style="flex:1; min-width:240px;">
                 <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
-                  <span class="band-pill ${isDone ? "band-high" : isUnlocked ? "band-mid" : "band-low"}">
-                    ${isDone ? "✓ Selesai" : isUnlocked ? "Terbuka" : "🔒 Terkunci"}
+                  <span class="band-pill ${isDone ? "band-high" : "band-mid"}">
+                    ${isDone ? "✓ Selesai" : "Terbuka"}
                   </span>
                   <span style="font-size:0.78rem; color:var(--muted); font-weight:700;">CHAPTER ${ch.number} • ~${ch.estimatedMinutes} min</span>
                 </div>
                 <h3 style="font-size:1.08rem; color:var(--navy); font-weight:800;">${escapeHtml(ch.title)}</h3>
                 <p class="muted-text" style="font-size:0.87rem; margin-top:3px;">${escapeHtml(ch.tagline)}</p>
               </div>
-              <button class="btn ${isDone ? "btn-outline" : "btn-primary"}" data-open-mod-ch="${moduleKey}:${ch.id}" ${isUnlocked ? "" : "disabled"}>
-                ${isDone ? "Ulas Kembali" : isUnlocked ? "Mulai Bab →" : "🔒 Selesaikan Bab " + (ch.number - 1)}
+              <button class="btn ${isDone ? "btn-outline" : "btn-primary"}" data-open-mod-ch="${moduleKey}:${ch.id}">
+                ${isDone ? "Ulas Kembali" : "Buka Bab →"}
               </button>
             </div>
           `;
@@ -641,19 +666,21 @@
     });
   }
 
-  // --- View 3: Unified Lesson Chapter (Listening Ch 1–3, Reading Ch 1–3, Writing Ch 1–5, Speaking Ch 1–4) ---
+  // --- View 3: Unified Lesson Chapter (Listening, Reading, Writing, Speaking, Vocabulary) ---
   function renderLessonView(moduleKey, ch) {
     const isLs = moduleKey === "listening";
     const isRd = moduleKey === "reading";
     const isSp = moduleKey === "speaking";
-    const modDef = isLs ? window.IELTS_LISTENING_MODULE : isRd ? window.IELTS_READING_MODULE : isSp ? window.IELTS_SPEAKING_MODULE : window.IELTS_WRITING_MODULE;
-    const mp = state.progress.modules[moduleKey];
+    const isVc = moduleKey === "vocabulary";
+    const modDef = isLs ? window.IELTS_LISTENING_MODULE : isRd ? window.IELTS_READING_MODULE : isSp ? window.IELTS_SPEAKING_MODULE : isVc ? window.IELTS_VOCABULARY_MODULE : window.IELTS_WRITING_MODULE;
+    const mp = state.progress.modules[moduleKey] || { completed_chapters: [] };
     const isDone = mp.completed_chapters.includes(ch.id);
     const nextCh = modDef.chapters.find((c) => c.number === ch.number + 1);
     const prevCh = modDef.chapters.find((c) => c.number === ch.number - 1);
     const bodyHtml = (() => {
       if (isLs) return window.ListeningRenderer.renderLessonChapter(ch.id, state.lang);
       if (isRd) return window.ReadingRenderer.renderLessonChapter(ch.id, state.lang);
+      if (isVc) return window.VocabularyRenderer.renderLessonChapter(ch.id);
       if (state.lang === "id" && window.IELTS_ID_RENDERER) {
         return isSp
           ? window.IELTS_ID_RENDERER.renderSpeakingChapter(ch.id)
@@ -669,11 +696,13 @@
         ? "background:linear-gradient(120deg, #3b1d7a 0%, #13294b 100%);"
         : isSp
           ? "background:linear-gradient(120deg, #0d4a44 0%, #13294b 100%);"
-          : "";
+          : isVc
+            ? "background:linear-gradient(120deg, #0369a1 0%, #13294b 100%);"
+            : "";
 
     $("#view-container").innerHTML = `
       <div class="chapter-header-banner" style="${bannerStyle}">
-        <div class="chapter-kicker">${isLs ? "LISTENING" : isRd ? "READING" : isSp ? "SPEAKING" : "WRITING"} MODULE • CHAPTER ${ch.number} OF ${modDef.chapters.length}</div>
+        <div class="chapter-kicker">${isLs ? "LISTENING" : isRd ? "READING" : isSp ? "SPEAKING" : isVc ? "VOCABULARY SUPPLEMENT" : "WRITING"} MODULE • CHAPTER ${ch.number} OF ${modDef.chapters.length}</div>
         <h2>${escapeHtml(ch.title)}</h2>
         <p>${escapeHtml(ch.tagline)}</p>
       </div>
@@ -689,11 +718,15 @@
           <button class="btn btn-teal" id="btn-complete-ch">
             ${isDone
               ? (nextCh ? `Lanjut ke Chapter ${nextCh.number} →` : "Selesai")
-              : (nextCh ? `✓ Tandai Bab ${ch.number} Selesai & Buka Ch ${nextCh.number} →` : "✓ Tandai Bab Selesai")}
+              : (nextCh ? `✓ Tandai Bab ${ch.number} Selesai & Lanjut Ch ${nextCh.number} →` : "✓ Tandai Bab Selesai")}
           </button>
         </div>
       </div>
     `;
+
+    if (isVc && window.VocabularyRenderer) {
+      window.VocabularyRenderer.bindInteractive(ch.id);
+    }
 
     // Writing Chapter 2 (Assessment Criteria — swapped with Ch 3) interactive band descriptors table
     if (!isSp && ch.id === "ch2") {
