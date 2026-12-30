@@ -346,6 +346,7 @@
         window.VocabularyPracticeStudio.render({
           container: $("#view-container"),
           apiFetch: api,
+          lang: state.lang,
           onProgressUpdated: (prog) => {
             state.progress = prog;
             renderSidebar();
@@ -470,9 +471,9 @@
 
         <div class="card module-banner">
           <div>
-            <span class="module-tag">ACTIVE MODULE • 6 CHAPTERS</span>
+            <span class="module-tag">ACTIVE MODULE • 9 CHAPTERS</span>
             <h3 style="font-size:1.12rem; color:var(--navy); font-weight:800;">✍️ IELTS Writing Preparation</h3>
-            <p class="muted-text" style="margin-top:4px;">6 bab (akses terbuka — Academic &amp; General Training) hingga 10 soal Practice Bank dengan timer, word counter, dan AI Band Examiner.</p>
+            <p class="muted-text" style="margin-top:4px;">9 bab (akses terbuka — termasuk Task 1 &amp; Task 2 Toolkits dan General Academic Mastery) hingga Bab 9 Practice Bank (10 soal &amp; AI Band Examiner).</p>
             <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${w.completion_percent}%"></div></div>
             <div style="font-size:0.8rem; color:var(--muted);">${w.completed_chapters.length}/${w.total_chapters} bab selesai (${w.completion_percent}%)</div>
           </div>
@@ -641,7 +642,7 @@
           ? "Seluruh bab dapat langsung diakses sejak awal. Bab 5 berisi 5 set latihan mock interview lengkap dengan tombol rekam suara & AI Speaking Examiner."
           : isVc
             ? "Modul suplemen mandiri untuk memperkuat Lexical Resource (25% skor Writing & Speaking): 6-Step Vocabulary Method, 18 Idioms Speaking, 25 Phrasal Verbs, dan 30 Collocations bertema."
-            : "Seluruh bab dapat langsung diakses sejak awal. Bab 6 berisi 10 latihan autentik dengan timer, word counter, dan AI Writing Examiner.";
+            : "Seluruh bab dapat langsung diakses sejak awal. Mencakup Writing Task 1 & Task 2 Toolkits, General Academic Mastery, hingga Bab 9 (10 latihan autentik dengan timer, word counter, dan AI Writing Examiner).";
 
     $("#view-container").innerHTML = `
       <div class="chapter-header-banner" style="${bannerStyle}">
@@ -693,7 +694,10 @@
     const bodyHtml = (() => {
       if (isLs) return window.ListeningRenderer.renderLessonChapter(ch.id, state.lang);
       if (isRd) return window.ReadingRenderer.renderLessonChapter(ch.id, state.lang);
-      if (isVc) return window.VocabularyRenderer.renderLessonChapter(ch.id);
+      if (isVc) return window.VocabularyRenderer.renderLessonChapter(ch.id, state.lang);
+      if ((ch.id === "wt1" || ch.id === "wt2" || ch.id === "wt3") && window.WritingToolkitRenderer) {
+        return window.WritingToolkitRenderer.renderChapter(ch.id, state.lang);
+      }
       if (state.lang === "id" && window.IELTS_ID_RENDERER) {
         return isSp
           ? window.IELTS_ID_RENDERER.renderSpeakingChapter(ch.id)
@@ -1298,7 +1302,7 @@
 
     $("#view-container").innerHTML = `
       <div class="chapter-header-banner">
-        <div class="chapter-kicker">CHAPTER 6 • IELTS WRITING PRACTICE BANK &amp; AI EXAMINER</div>
+        <div class="chapter-kicker">CHAPTER 9 • IELTS WRITING PRACTICE BANK &amp; AI EXAMINER</div>
         <h2>Timed Practice Studio (10 Authentic Exam Tasks)</h2>
         <p>Pilih salah satu soal Task 1 (20 menit, 150+ kata) atau Task 2 (40 menit, 250+ kata), tulis jawaban Anda, lalu klik <strong>Submit</strong> untuk mendapatkan penilaian Band &amp; 4 Key Features dari AI Examiner.</p>
       </div>

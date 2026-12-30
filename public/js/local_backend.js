@@ -8,7 +8,7 @@ window.LocalLMSBackend = (() => {
   const CHAPTER_ORDERS = {
     listening: ["ls1", "ls2", "ls3", "ls4"],
     reading: ["rd1", "rd2", "rd3", "rd4"],
-    writing: ["ch1", "ch2", "ch3", "ch4", "ch5", "ch6"],
+    writing: ["ch1", "ch2", "wt1", "wt2", "ch3", "ch4", "ch5", "wt3", "ch6"],
     speaking: ["sp1", "sp2", "sp3", "sp4", "sp5"],
     vocabulary: ["vc1", "vc2", "vc3", "vc4", "vc5"]
   };

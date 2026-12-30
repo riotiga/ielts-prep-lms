@@ -361,23 +361,6 @@ window.IELTS_ID_RENDERER = {
           `).join("")}
         </div>
       </section>
-
-      <section class="lesson-section">
-        <h3>Bedah Contoh (4.4): Menulis Overview Band 7 untuk Process Diagram</h3>
-        <div class="prompt-box">
-          <div class="prompt-badge">Example Prompt • Process Diagram</div>
-          <p><strong>The diagram below shows the process by which bricks are manufactured in the building industry.</strong> Summarise the information by selecting and reporting the main features and make comparisons where relevant.</p>
-        </div>
-        <div class="figure-box">
-          <img src="assets/image6.png" alt="The brick manufacturing process" />
-          <div class="figure-caption">Figure 4.1: The brick manufacturing process</div>
-        </div>
-        <div class="callout">
-          <strong>Sample Overview (Band 7 — tetap dalam bahasa Inggris asli):</strong><br/>
-          <em>"Overall, brick manufacturing is a linear process that involves several main stages, starting with digging clay from the ground and ending with packaging and delivering the finished bricks. In between, the raw material is mixed and shaped into bricks, which then go through drying, heating, and cooling before being packed for transport."</em><br/><br/>
-          <strong>Mengapa contoh ini efektif:</strong> Langsung mengidentifikasi sifat proses (<em>linear</em>), menyebut titik awal dan titik akhir dengan tepat, serta mengelompokkan tahapan tengah secara logis tanpa terlalu cepat mencantumkan suhu atau durasi detail.
-        </div>
-      </section>
     `;
   },
 

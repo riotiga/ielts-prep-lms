@@ -382,23 +382,6 @@ window.ChaptersRenderer = {
           `).join("")}
         </div>
       </section>
-
-      <section class="lesson-section">
-        <h3>Deep Dive (4.4): Writing a Band 7 Overview for a Process Diagram</h3>
-        <div class="prompt-box">
-          <div class="prompt-badge">Example Prompt • Process Diagram</div>
-          <p><strong>The diagram below shows the process by which bricks are manufactured in the building industry.</strong> Summarise the information by selecting and reporting the main features and make comparisons where relevant.</p>
-        </div>
-        <div class="figure-box">
-          <img src="assets/image6.png" alt="The brick manufacturing process" />
-          <div class="figure-caption">Figure 4.1: The brick manufacturing process</div>
-        </div>
-        <div class="callout">
-          <strong>Sample Overview (Band 7):</strong><br/>
-          <em>"Overall, brick manufacturing is a linear process that involves several main stages, starting with digging clay from the ground and ending with packaging and delivering the finished bricks. In between, the raw material is mixed and shaped into bricks, which then go through drying, heating, and cooling before being packed for transport."</em><br/><br/>
-          <strong>Why it works:</strong> It clearly identifies the nature of the process (linear), states exact starting and ending points, and groups the middle stages logically without prematurely listing temperatures or durations.
-        </div>
-      </section>
     `;
   },
 
