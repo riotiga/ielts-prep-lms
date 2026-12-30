@@ -342,7 +342,19 @@
       const chId = view.split(":")[1];
       const ch = window.IELTS_VOCABULARY_MODULE.chapters.find((c) => c.id === chId);
       $("#topbar-breadcrumb").textContent = `Vocabulary Supplement / Chapter ${ch.number}: ${ch.title}`;
-      renderLessonView("vocabulary", ch);
+      if (chId === "vc5" && window.VocabularyPracticeStudio) {
+        window.VocabularyPracticeStudio.render({
+          container: $("#view-container"),
+          apiFetch,
+          onProgressUpdated: (prog) => {
+            state.progress = prog;
+            renderSidebar();
+          },
+          showToast
+        });
+      } else {
+        renderLessonView("vocabulary", ch);
+      }
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -486,15 +498,15 @@
 
         <div class="card module-banner" style="grid-column: 1 / -1;">
           <div>
-            <span class="module-tag" style="background:#e0f2fe; color:#0369a1;">SUPPLEMENTARY MODULE • 4 CHAPTERS • OPEN ACCESS</span>
+            <span class="module-tag" style="background:#e0f2fe; color:#0369a1;">SUPPLEMENTARY MODULE • 5 CHAPTERS • OPEN ACCESS</span>
             <h3 style="font-size:1.12rem; color:var(--navy); font-weight:800;">📚 Vocabulary &amp; Lexical Supplement</h3>
-            <p class="muted-text" style="margin-top:4px;">Suplemen Lexical Resource untuk Speaking &amp; Writing: <strong>6-Step Vocabulary Method</strong>, <strong>18 Idioms Speaking</strong>, <strong>25 Phrasal Verbs</strong>, dan <strong>30 IELTS Collocations</strong> (dilengkapi pencarian &amp; filter tema).</p>
+            <p class="muted-text" style="margin-top:4px;">Suplemen Lexical Resource untuk Speaking &amp; Writing: <strong>6-Step Method</strong>, <strong>18 Idioms</strong>, <strong>25 Phrasal Verbs</strong>, <strong>30 Collocations</strong>, dan <strong>Bab 5 Practice Lab (Bank 90 Soal Acak Ber-Timer)</strong>.</p>
             <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${vc.completion_percent}%; background:linear-gradient(90deg, #0369a1, #38bdf8);"></div></div>
             <div style="font-size:0.8rem; color:var(--muted);">${vc.completed_chapters.length}/${vc.total_chapters} bab selesai (${vc.completion_percent}%)</div>
           </div>
           <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
-            <button class="btn btn-navy btn-sm" id="dash-open-vocab">📚 Buka Suplemen Vocabulary</button>
-            <button class="btn btn-outline btn-sm" id="dash-open-vc4">🧩 Langsung ke 30 Collocations</button>
+            <button class="btn btn-navy btn-sm" id="dash-open-vocab">📚 Buka Daftar Bab</button>
+            <button class="btn btn-outline btn-sm" id="dash-open-vc5">🎯 Buka Latihan Vocabulary (90 Soal)</button>
           </div>
         </div>
       </div>
@@ -511,6 +523,7 @@
             <button type="button" class="step-tab ${state.recapFilter === "reading" ? "active" : ""}" data-recap-filter="reading">📖 Reading</button>
             <button type="button" class="step-tab ${state.recapFilter === "writing" ? "active" : ""}" data-recap-filter="writing">✍️ Writing</button>
             <button type="button" class="step-tab ${state.recapFilter === "speaking" ? "active" : ""}" data-recap-filter="speaking">🎙️ Speaking</button>
+            <button type="button" class="step-tab ${state.recapFilter === "vocabulary" ? "active" : ""}" data-recap-filter="vocabulary">📚 Vocabulary</button>
           </div>
         </div>
         ${filteredSubs.length === 0 ? `
@@ -533,8 +546,8 @@
               <tbody>
                 ${filteredSubs.map((s) => {
                   const mod = s.module_id || "writing";
-                  const badgeTxt = mod === "listening" ? "🎧 Listening" : mod === "reading" ? "📖 Reading" : mod === "speaking" ? "🎙️ Speaking" : "✍️ Writing";
-                  const detailLine = (mod === "reading" || mod === "listening")
+                  const badgeTxt = mod === "listening" ? "🎧 Listening" : mod === "reading" ? "📖 Reading" : mod === "speaking" ? "🎙️ Speaking" : mod === "vocabulary" ? "📚 Vocabulary" : "✍️ Writing";
+                  const detailLine = (mod === "reading" || mod === "listening" || mod === "vocabulary")
                     ? `${s.c1_band}/${s.cc_band} benar (${s.lr_band}%)`
                     : mod === "speaking"
                       ? `FC ${s.c1_band} • LR ${s.cc_band} • GRA ${s.lr_band} • PR ${s.gra_band}`
@@ -545,7 +558,7 @@
                       <td><span class="band-pill ${mod === "speaking" ? "band-high" : "band-mid"}" style="font-family:inherit;">${badgeTxt}</span></td>
                       <td>
                         <div style="font-weight:700; color:var(--navy);">${escapeHtml(s.task_title)}</div>
-                        <div style="font-size:0.75rem; color:var(--muted);">${(mod === "reading" || mod === "listening") ? `${s.cc_band} soal` : `${s.word_count} kata`}${s.duration_seconds ? ` • ${s.duration_seconds}s` : ""}</div>
+                        <div style="font-size:0.75rem; color:var(--muted);">${(mod === "reading" || mod === "listening" || mod === "vocabulary") ? `${s.cc_band} soal` : `${s.word_count} kata`}${s.duration_seconds ? ` • ${s.duration_seconds}s` : ""}</div>
                       </td>
                       <td><span class="band-pill ${bandClass(s.overall_band)}">${s.overall_band.toFixed(1)}</span></td>
                       <td style="font-size:0.8rem; font-family:'JetBrains Mono',monospace;">${detailLine}</td>
@@ -575,8 +588,8 @@
     if (sp5Btn) sp5Btn.addEventListener("click", () => navigate("speaking:sp5"));
     const vcBtn = $("#dash-open-vocab");
     if (vcBtn) vcBtn.addEventListener("click", () => navigate("vocabulary-overview"));
-    const vc4Btn = $("#dash-open-vc4");
-    if (vc4Btn) vc4Btn.addEventListener("click", () => navigate("vocabulary:vc4"));
+    const vc5Btn = $("#dash-open-vc5");
+    if (vc5Btn) vc5Btn.addEventListener("click", () => navigate("vocabulary:vc5"));
 
     $$("[data-recap-filter]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1206,6 +1219,7 @@
       state.timer.intervalId = null;
     }
     state.timer.running = false;
+    if (window.VocabularyPracticeStudio) window.VocabularyPracticeStudio.stopTimer();
   }
 
   function resetTimer(minutes) {
@@ -2051,6 +2065,8 @@
       $("#feedback-modal-body").innerHTML = renderListeningResultHtml(sub.feedback, sub.task_title, false);
     } else if ((sub.module_id || "") === "reading") {
       $("#feedback-modal-body").innerHTML = renderReadingResultHtml(sub.feedback, sub.task_title);
+    } else if ((sub.module_id || "") === "vocabulary" && window.VocabularyPracticeStudio) {
+      $("#feedback-modal-body").innerHTML = window.VocabularyPracticeStudio.renderFeedbackHtml(sub.feedback);
     } else {
       $("#feedback-modal-body").innerHTML = `
         ${renderFeedbackReportHtml(sub.feedback, sub.task_title)}

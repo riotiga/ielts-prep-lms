@@ -10,7 +10,7 @@ window.LocalLMSBackend = (() => {
     reading: ["rd1", "rd2", "rd3", "rd4"],
     writing: ["ch1", "ch2", "ch3", "ch4", "ch5", "ch6"],
     speaking: ["sp1", "sp2", "sp3", "sp4", "sp5"],
-    vocabulary: ["vc1", "vc2", "vc3", "vc4"]
+    vocabulary: ["vc1", "vc2", "vc3", "vc4", "vc5"]
   };
 
   const load = (k, fallback) => {
@@ -764,6 +764,49 @@ ${essayText}
       save(STORE_PROGRESS, allProg);
 
       return { submission_id: subId, feedback, progress: buildProgressPayload(user) };
+    }
+
+    if (path === "/api/vocabulary/submit") {
+      const mode = String(body.mode || "full");
+      const fb = body.feedback || {};
+      const durationSec = Number(body.duration_seconds || fb.duration_seconds || 0);
+      const correctCount = Number(fb.correct_count || 0);
+      const total = Number(fb.total_questions || 10);
+      const percent = Number(fb.percent || 0);
+      const overallBand = Number(fb.overall_band || 5.0);
+
+      const allSubs = load(STORE_SUBS, {});
+      const userSubs = allSubs[user.username] || [];
+      const subId = Date.now();
+      userSubs.push({
+        id: subId,
+        module_id: "vocabulary",
+        task_id: `vc5-${mode}`,
+        task_number: 5,
+        task_title: fb.mode_label || "Vocabulary Practice Lab",
+        essay_text: `${correctCount}/${total} correct (${percent}%)`,
+        word_count: total,
+        duration_seconds: durationSec,
+        overall_band: overallBand,
+        c1_code: "VC",
+        c1_band: correctCount,
+        cc_band: total,
+        lr_band: percent,
+        gra_band: 0,
+        evaluator_mode: "vocabulary-quiz",
+        feedback: fb,
+        created_at: new Date().toISOString()
+      });
+      allSubs[user.username] = userSubs;
+      save(STORE_SUBS, allSubs);
+
+      const allProg = load(STORE_PROGRESS, {});
+      const userProg = allProg[user.username] || {};
+      userProg.vc5 = userProg.vc5 || new Date().toISOString();
+      allProg[user.username] = userProg;
+      save(STORE_PROGRESS, allProg);
+
+      return { submission_id: subId, feedback: fb, progress: buildProgressPayload(user) };
     }
 
     if (path === "/api/reading/submit") {
