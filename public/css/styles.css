@@ -1983,3 +1983,87 @@ html[data-theme="dark"] svg line[stroke="#e2e8f0"] {
 .rd-qa-pane::-webkit-scrollbar-thumb:hover {
   background: #64748b;
 }
+
+/* Listening Track 3 Map + Side-by-Side Questions Layout */
+.ls-map-split {
+  grid-template-columns: 1.15fr 0.85fr;
+}
+
+.ls-map-pane {
+  padding: 16px 18px;
+}
+
+.ls-map-instruction {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin: 4px 0 10px;
+  line-height: 1.45;
+}
+
+.ls-map-figure {
+  margin: 0 !important;
+  padding: 10px !important;
+}
+
+.ls-map-figure img {
+  max-height: 520px;
+  width: 100%;
+  object-fit: contain;
+}
+
+.ls-map-q-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: #fff;
+}
+
+.ls-map-q-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--ink);
+  cursor: pointer;
+  flex: 1;
+}
+
+.ls-map-q-select {
+  width: 112px;
+  flex-shrink: 0;
+  padding: 7px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  background: #fff;
+  color: var(--navy);
+}
+
+html[data-theme="dark"] .ls-map-q-row {
+  background: #0f172a;
+  border-color: var(--border);
+}
+
+html[data-theme="dark"] .ls-map-q-label {
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"] .ls-map-q-select {
+  background: #1e293b;
+  border-color: #475569;
+  color: #f1f5f9;
+}
+
+@media (max-width: 1020px) {
+  .ls-map-split {
+    grid-template-columns: 1fr;
+  }
+}
