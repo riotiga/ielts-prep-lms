@@ -1,4 +1,4 @@
-// Auto-extracted from IELTS_Listening_Test_Student_Module.docx (9 synced audio sets, 52 questions)
+// Auto-extracted (including nested tables) from IELTS_Listening_Test_Student_Module.docx (9 synced audio sets, 52 questions)
 window.IELTS_LISTENING_SETS = [
   {
     "id": "ls-s1",
@@ -102,7 +102,17 @@ window.IELTS_LISTENING_SETS = [
       "What did findings of previous research claim about the personality traits a child is likely to have because of their position in the family?",
       "Choose SIX answers from the box and write the correct letter, A–H, next to Questions 21–26.",
       "▸ Personality Traits (Options A–H)",
-      "Position in family"
+      "A   outgoing    E   introverted",
+      "B   selfish    F   co-operative",
+      "C   independent    G   caring",
+      "D   attention-seeking    H   competitive",
+      "Position in family",
+      "21   the eldest child",
+      "22   a middle child",
+      "23   the youngest child",
+      "24   a twin",
+      "25   an only child",
+      "26   a child with much older siblings"
     ],
     "questions": [
       {
@@ -192,7 +202,13 @@ window.IELTS_LISTENING_SETS = [
       "I"
     ],
     "questionBlockLines": [
-      "Questions 15–20  —  Label the map below. Write the correct letter, A–I, next to Questions 15–20."
+      "Questions 15–20  —  Label the map below. Write the correct letter, A–I, next to Questions 15–20.",
+      "15  statue of Diane Gosforth",
+      "16  wooden sculptures",
+      "17  playground",
+      "18  maze",
+      "19  tennis courts",
+      "20  fitness area"
     ],
     "questions": [
       {
@@ -632,7 +648,12 @@ window.IELTS_LISTENING_SETS = [
     "stopNote": "Cleanly trimmed excerpt covering Q26–30 (00:00–02:07; dialogue begins at 00:40).",
     "options": null,
     "questionBlockLines": [
-      "Questions 26–30  —  Write NO MORE THAN THREE WORDS for each answer."
+      "Questions 26–30  —  Write NO MORE THAN THREE WORDS for each answer.",
+      "26   What is Jane's study strategy in lectures?",
+      "27   What is Tim's study strategy for reading?",
+      "28   What is the subject of Tim's first lecture?",
+      "29   What is the title of Tim's first essay?",
+      "30   What is the subject of Jane's first essay?"
     ],
     "questions": [
       {
