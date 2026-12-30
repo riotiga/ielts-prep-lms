@@ -237,6 +237,9 @@
 
   // --- Sidebar & Navigation ---
   function renderSidebar() {
+    const intro = state.progress.modules.intro || { completed_chapters: [], unlocked_chapters: ["intro1"], total_chapters: 1, completion_percent: 0 };
+    const introBadge = $("#sidebar-intro-badge");
+    if (introBadge) introBadge.textContent = intro.completed_chapters.includes("intro1") ? "✓" : "Video";
     const ls = state.progress.modules.listening || { completed_chapters: [], unlocked_chapters: ["ls1", "ls2", "ls3", "ls4"], total_chapters: 4, completion_percent: 0 };
     const rd = state.progress.modules.reading || { completed_chapters: [], unlocked_chapters: ["rd1", "rd2", "rd3", "rd4"], total_chapters: 4, completion_percent: 0 };
     const w = state.progress.modules.writing;
@@ -299,6 +302,29 @@
     if (view === "dashboard") {
       $("#topbar-breadcrumb").textContent = "Dashboard & Progress Peserta";
       renderDashboard();
+    } else if (view === "intro-ielts") {
+      $("#topbar-breadcrumb").textContent = state.lang === "en" ? "Introduction to IELTS — Video & Summary" : "Introduction to IELTS — Video & Rangkuman";
+      const introProg = state.progress.modules.intro || { completed_chapters: [] };
+      const isDone = introProg.completed_chapters.includes("intro1");
+      $("#view-container").innerHTML = window.IntroIeltsRenderer.render(state.lang, isDone);
+      window.IntroIeltsRenderer.bindInteractive({
+        onBackDash: () => navigate("dashboard"),
+        onComplete: async () => {
+          try {
+            if (!isDone) {
+              state.progress = await api("/api/progress/complete", {
+                method: "POST",
+                body: JSON.stringify({ module_id: "intro", chapter_id: "intro1" })
+              });
+              renderSidebar();
+              showToast(state.lang === "en" ? "Introduction to IELTS marked complete!" : "Introduction to IELTS selesai!");
+            }
+            navigate("listening-overview");
+          } catch (err) {
+            showToast(err.message || "Error");
+          }
+        }
+      });
     } else if (view === "listening-overview") {
       $("#topbar-breadcrumb").textContent = "Listening Module — Daftar Bab";
       renderModuleOverview("listening");
@@ -441,6 +467,17 @@
       </div>
 
       <div class="modules-grid">
+        <div class="card module-banner" style="grid-column: 1 / -1; border-left: 5px solid var(--crimson);">
+          <div>
+            <span class="module-tag">ORIENTATION • VIDEO &amp; SUMMARY • START HERE</span>
+            <h3 style="font-size:1.12rem; color:var(--navy); font-weight:800;">🎓 Introduction to IELTS — Understand the Test Format</h3>
+            <p class="muted-text" style="margin-top:4px;">Video panduan resmi British Council (12:12) lengkap dengan tombol lompat timestamp &amp; rangkuman format tes Academic/General Training, Band Scores 0–9, dan 4 keterampilan IELTS.</p>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
+            <button class="btn btn-primary btn-sm" id="dash-open-intro">🎬 Tonton Video &amp; Baca Rangkuman</button>
+          </div>
+        </div>
+
         <div class="card module-banner">
           <div>
             <span class="module-tag" style="background:var(--amber-soft); color:var(--amber);">ACTIVE MODULE • 4 CHAPTERS</span>
@@ -575,6 +612,8 @@
     `;
 
     $("#btn-continue-learning").addEventListener("click", () => navigate(`listening:${nextLs.id}`));
+    const introDashBtn = $("#dash-open-intro");
+    if (introDashBtn) introDashBtn.addEventListener("click", () => navigate("intro-ielts"));
     $("#dash-open-listening").addEventListener("click", () => navigate("listening-overview"));
     const ls4Btn = $("#dash-open-ls4");
     if (ls4Btn && !ls4Btn.disabled) ls4Btn.addEventListener("click", () => navigate("listening:ls4"));

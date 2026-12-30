@@ -6,6 +6,7 @@ window.LocalLMSBackend = (() => {
   const STORE_PROGRESS = "ielts_lms_gh_progress_v1";
   const STORE_SUBS = "ielts_lms_gh_subs_v1";
   const CHAPTER_ORDERS = {
+    intro: ["intro1"],
     listening: ["ls1", "ls2", "ls3", "ls4"],
     reading: ["rd1", "rd2", "rd3", "rd4"],
     writing: ["ch1", "ch2", "wt1", "wt2", "ch3", "ch4", "ch5", "wt3", "ch6"],
@@ -505,6 +506,7 @@ ${essayText}
       };
     };
 
+    const introMod = buildMod("intro");
     const listeningMod = buildMod("listening");
     const readingMod = buildMod("reading");
     const writingMod = buildMod("writing");
@@ -548,6 +550,7 @@ ${essayText}
     return {
       user: { username: user.username, full_name: user.full_name, target_band: user.target_band },
       modules: {
+        intro: introMod,
         listening: listeningMod,
         reading: readingMod,
         writing: writingMod,
