@@ -1806,7 +1806,30 @@
     const active = sets.find((s) => s.id === state.selectedListeningSetId) || sets[0];
     const doneIds = new Set(state.progress.submissions.map((s) => s.task_id));
 
+    const mapQTextByNum = {};
+    if (active.mapImage && Array.isArray(active.questionBlockLines)) {
+      active.questionBlockLines.forEach((ln) => {
+        const m = String(ln || "").trim().match(/^(\d+)\s+(.+)$/);
+        if (m) mapQTextByNum[m[1]] = m[2].trim();
+      });
+    }
+
     const inputsHtml = active.questions.map((q) => {
+      if (active.mapImage && active.options && active.options.length) {
+        const qText = mapQTextByNum[String(q.qNum)] || `Question ${q.qNum}`;
+        return `
+          <div class="ls-map-q-row">
+            <label for="ls-ans-${q.qNum}" class="ls-map-q-label">
+              <span class="rd-q-num">${escapeHtml(q.qNum)}</span>
+              <span>${escapeHtml(qText)}</span>
+            </label>
+            <select id="ls-ans-${q.qNum}" data-ls-q="${escapeHtml(q.qNum)}" class="ls-map-q-select">
+              <option value="">-- A–I --</option>
+              ${active.options.map((opt) => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`).join("")}
+            </select>
+          </div>
+        `;
+      }
       if (active.options && active.options.length) {
         return `
           <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:#fff;">
@@ -1866,10 +1889,33 @@
         <audio id="ls-audio-player" controls preload="metadata" style="width:100%; height:42px;" src="${active.audio}"></audio>
       </div>
 
+      ${active.mapImage ? `
+      <div class="studio-split ls-map-split">
+        <div class="card rd-passage-pane ls-map-pane">
+          <div class="prompt-badge" style="color:var(--amber);">${escapeHtml(active.typeLabel)} • ${escapeHtml(active.partLabel)}</div>
+          ${active.questionBlockLines && active.questionBlockLines[0] ? `<div class="ls-map-instruction">${escapeHtml(active.questionBlockLines[0])}</div>` : ""}
+          <div class="figure-box ls-map-figure"><img src="${active.mapImage}" alt="Minster Park Map" /></div>
+        </div>
+
+        <div>
+          <div class="studio-toolbar" style="background:#92400e;">
+            <span style="font-weight:800; font-size:0.9rem;">📝 Soal &amp; Lembar Jawaban (${escapeHtml(active.partLabel)})</span>
+            <span class="word-counter-pill" style="color:#fff;">${active.questions.length} Questions</span>
+          </div>
+          <div class="card rd-qa-pane">
+            <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;">
+              ${inputsHtml}
+            </div>
+            <div style="display:flex; justify-content:flex-end;">
+              <button type="button" id="btn-submit-listening" class="btn btn-primary">✅ Submit &amp; Periksa Jawaban</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      ` : `
       <div class="studio-split">
         <div class="card rd-passage-pane">
           <div class="prompt-badge" style="color:var(--amber);">${escapeHtml(active.typeLabel)} • ${escapeHtml(active.partLabel)}</div>
-          ${active.mapImage ? `<div class="figure-box" style="margin-top:4px;"><img src="${active.mapImage}" alt="Minster Park Map" /></div>` : ""}
           <div class="rd-q-box" style="margin-bottom:0;">
             ${formatReadingQuestionBlock(active)}
           </div>
@@ -1890,6 +1936,7 @@
           </div>
         </div>
       </div>
+      `}
 
       <div id="ls-result-host"></div>
     `;
