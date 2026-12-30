@@ -2062,7 +2062,7 @@ html[data-theme="dark"] .ls-map-q-select {
   color: #f1f5f9;
 }
 
-@media (max-width: 1020px) {
+@media (max-width: 720px) {
   .ls-map-split {
     grid-template-columns: 1fr;
   }
