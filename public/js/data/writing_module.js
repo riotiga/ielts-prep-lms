@@ -1,8 +1,8 @@
-// Complete IELTS Writing Student Module (Chapters 1–6, omitting Preface & References)
+// Complete IELTS Writing Student Module (Chapters 1–9, including Writing Toolkit Parts 1–3)
 window.IELTS_WRITING_MODULE = {
   id: "writing",
   title: "IELTS Writing Preparation",
-  subtitle: "Academic & General Training • 6 Sequential Chapters + AI Practice Studio",
+  subtitle: "Academic & General Training • 9 Open-Access Chapters + AI Practice Studio",
   chapters: [
     {
       id: "ch1",
@@ -21,8 +21,24 @@ window.IELTS_WRITING_MODULE = {
       type: "lesson"
     },
     {
-      id: "ch3",
+      id: "wt1",
       number: 3,
+      title: "Writing Task 1: Visuals, Do's & Don'ts & Language Toolkits",
+      tagline: "Master all 7 visual types, 4-paragraph blueprint, 14 Do's & 14 Don'ts, plus Comparison, Trend, Process, and Map toolkits.",
+      estimatedMinutes: 25,
+      type: "lesson"
+    },
+    {
+      id: "wt2",
+      number: 4,
+      title: "Writing Task 2: Essay Types, Idea Frameworks & Do's/Don'ts",
+      tagline: "Learn all 5 essay types, 3 idea-development frameworks (PEEL, Why/How/So What, Multi-Perspective), and 16 Do's & 15 Don'ts.",
+      estimatedMinutes: 20,
+      type: "lesson"
+    },
+    {
+      id: "ch3",
+      number: 5,
       title: "Understanding Writing Prompts",
       tagline: "Learn how to decode Task 1 visuals and Task 2 essay questions accurately before you start writing.",
       estimatedMinutes: 15,
@@ -30,7 +46,7 @@ window.IELTS_WRITING_MODULE = {
     },
     {
       id: "ch4",
-      number: 4,
+      number: 6,
       title: "Common Pitfalls (Atypical Scripts) to Avoid",
       tagline: "Recognise the 11 negative features that can cap your band score—and learn exactly how to avoid them.",
       estimatedMinutes: 15,
@@ -38,15 +54,23 @@ window.IELTS_WRITING_MODULE = {
     },
     {
       id: "ch5",
-      number: 5,
+      number: 7,
       title: "Steps in IELTS Writing (7-Step Framework)",
       tagline: "Follow seven practical steps—illustrated with a colour-coded Task 2 model essay—to maximise your score.",
       estimatedMinutes: 20,
       type: "lesson"
     },
     {
+      id: "wt3",
+      number: 8,
+      title: "General Academic Writing Mastery & Five Golden Rules",
+      tagline: "Audit your style, paragraph clarity, linking words, grammar range, collocations, and evidence discipline with the Five Golden Rules.",
+      estimatedMinutes: 15,
+      type: "lesson"
+    },
+    {
       id: "ch6",
-      number: 6,
+      number: 9,
       title: "IELTS Writing Practice Bank & AI Examiner",
       tagline: "Practise with 10 authentic exam tasks (5 Task 1 & 5 Task 2) with timer, live word counter, and AI Band Descriptor feedback.",
       estimatedMinutes: 60,

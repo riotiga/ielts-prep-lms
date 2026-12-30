@@ -161,27 +161,155 @@ window.VocabularyRenderer = (function () {
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
 
-  function renderLessonChapter(chId) {
+  const EN_STEPS = [
+    {
+      no: 1,
+      stage: "Find a Source You Enjoy",
+      desc: "Choose English books, TV shows, radio programmes, podcasts, YouTube channels, or magazines that genuinely interest you. Your brain retains vocabulary far more effectively when you enjoy the content—never pick boring material."
+    },
+    {
+      no: 2,
+      stage: "Get a New Notebook",
+      desc: "Dedicate a specific vocabulary notebook (or a digital flashcard app such as Anki) to document new expressions consistently every day."
+    },
+    {
+      no: 3,
+      stage: "Consume Your Source & Guess from Context",
+      desc: "Read, watch, or listen to your chosen source and pick 15 unfamiliar words or phrases. Always guess their meaning from sentence context before checking a dictionary—this active guessing step dramatically strengthens retention."
+    },
+    {
+      no: 4,
+      stage: "Note Down New Words",
+      desc: "Write all 15 new words or expressions neatly into your vocabulary notebook."
+    },
+    {
+      no: 5,
+      stage: "Look Up Meaning & Complete Details",
+      desc: "Look up each word in a reliable online dictionary. Beside each item, record: (a) definition, (b) 1–2 example sentences, (c) collocations, (d) synonyms & antonyms, (e) pronunciation, plus a quick sketch or memory cue if helpful."
+    },
+    {
+      no: 6,
+      stage: "Review Regularly & Practice",
+      desc: "Apply spaced repetition: review your notes after 1 week, 2 weeks, and 1 month, and actively use the words in Speaking and Writing sentences. Doing this 5 days/week builds 300+ new words per month (~2,000 words in 6 months)."
+    }
+  ];
+
+  const EN_MEANINGS = {
+    // 18 Idioms (+ inflected practice variants)
+    "to bite the bullet": "To force yourself to do something difficult or unpleasant bravely.",
+    "bite the bullet": "To force yourself to do something difficult or unpleasant bravely.",
+    "a piece of cake": "Something that is very easy to do.",
+    "kill two birds with one stone": "To achieve two goals at the same time with a single action.",
+    "let the cat out of the bag": "To reveal a secret accidentally.",
+    "don't put all your eggs in one basket": "Do not put all your resources or hopes into a single option; spread the risk.",
+    "put all your eggs in one basket": "To put all your resources or hopes into a single option.",
+    "once in a blue moon": "Very rarely; almost never.",
+    "burn the midnight oil": "To work or study hard until very late at night.",
+    "burn the candle at both ends": "To overwork yourself by staying up late and waking up early until exhausted.",
+    "at the drop of a hat": "Immediately and without any hesitation.",
+    "cry over spilt milk": "To regret something that has already happened and cannot be changed.",
+    "crying over spilt milk": "Regretting something that has already happened and cannot be changed.",
+    "you can't judge a book by its cover": "Do not judge someone or something solely by outward appearance.",
+    "can't judge a book by its cover": "Cannot judge someone or something solely by outward appearance.",
+    "don't count your chickens before they hatch": "Do not assume success too early before it actually happens.",
+    "go the extra mile": "To make more effort than expected or required.",
+    "goes the extra mile": "Makes more effort than expected or required.",
+    "raining cats and dogs": "Raining very heavily.",
+    "throw in the towel": "To give up or admit defeat.",
+    "cross that bridge when you come to it": "To deal with a problem when it actually arises rather than worrying too early.",
+    "when in rome": "To follow local customs and habits when visiting a new place.",
+    "rome wasn't built in a day": "Great results take time and persistence; they cannot happen overnight.",
+    // 25 Phrasal Verbs
+    "carry out": "To conduct, perform, or execute (research, a survey, a task).",
+    "come up with": "To think of or produce (an idea, solution, or plan).",
+    "cut down on": "To reduce the consumption or use of something.",
+    "deal with": "To handle, manage, or address (a problem or situation).",
+    "end up": "To finally reach a state, place, or outcome.",
+    "figure out": "To understand or find a way to solve something.",
+    "find out": "To discover or learn information.",
+    "get along with": "To have a friendly, harmonious relationship with someone.",
+    "get rid of": "To eliminate, remove, or dispose of something.",
+    "give up": "To stop doing a habit or quit trying.",
+    "grow up": "To develop from childhood into adulthood; to be raised.",
+    "keep up with": "To stay informed about or match the pace of rapid change.",
+    "look after": "To take care of or protect someone or something.",
+    "look forward to": "To anticipate something with excitement or pleasure.",
+    "look up to": "To admire and respect someone as a role model.",
+    "make up for": "To compensate for a shortcoming or mistake.",
+    "pick up": "To learn a skill or language naturally through exposure.",
+    "point out": "To highlight or draw attention to an important fact.",
+    "put off": "To postpone or delay doing something.",
+    "put up with": "To tolerate or patiently endure something unpleasant.",
+    "rely on": "To depend on or trust someone or something.",
+    "run out of": "To exhaust the supply of (time, resources, or ideas).",
+    "set up": "To establish or start (a business, organisation, or programme).",
+    "take up": "To start doing a new hobby, sport, or regular activity.",
+    "turn out": "To prove to be or end with a particular result.",
+    // 30 Collocations
+    "broaden one's horizons": "To expand one's knowledge, perspective, or range of experience.",
+    "broaden their horizons": "To expand their knowledge, perspective, or range of experience.",
+    "acquire practical skills": "To gain hands-on, useful abilities for real life or work.",
+    "academic performance": "Achievement or results in school or university studies.",
+    "compulsory curriculum": "Subjects that all students are legally required to study.",
+    "lifelong learning": "Continuous education and skill development throughout life.",
+    "job satisfaction": "The sense of fulfilment and contentment a person feels in their job.",
+    "work-life balance": "A healthy equilibrium between professional duties and personal life.",
+    "career prospects": "Future opportunities for career growth and advancement.",
+    "hands-on experience": "Direct practical experience gained by actually doing a task.",
+    "competitive job market": "An employment environment with many applicants competing for roles.",
+    "renewable energy": "Clean power generated from naturally replenished sources (solar, wind).",
+    "carbon footprint": "The total amount of greenhouse gases emitted by an individual or activity.",
+    "environmental degradation": "The deterioration of ecosystems, air, water, or land quality.",
+    "sustainable development": "Economic growth that meets present needs without harming future generations.",
+    "preserve cultural heritage": "To protect historic architecture, traditions, and cultural identity.",
+    "sedentary lifestyle": "A way of living involving very little physical activity and long periods of sitting.",
+    "balanced diet": "Eating a healthy, well-proportioned variety of nutrients daily.",
+    "public health crisis": "A widespread medical emergency affecting the health of a large population.",
+    "alleviate stress": "To reduce or relieve mental and emotional tension.",
+    "preventive measures": "Proactive actions taken to stop a problem or illness before it occurs.",
+    "cutting-edge technology": "The most advanced, innovative modern technology available.",
+    "digital divide": "The gap between people who have access to modern digital technology and those who do not.",
+    "information overload": "Receiving more information than one can effectively process.",
+    "face-to-face interaction": "Direct, in-person communication with another person.",
+    "high cost of living": "Expensive everyday prices for housing, food, and essential services.",
+    "traffic congestion": "Severe road overcrowding that slows down vehicles.",
+    "quality of life": "The overall standard of health, comfort, and happiness experienced by people.",
+    "play a pivotal role": "To play a critically important, decisive part in an outcome.",
+    "pose a serious threat": "To create a major danger or risk.",
+    "mitigate the negative impact": "To reduce or lessen the harmful effects of something."
+  };
+
+  function getEnMeaning(phrase, fallback) {
+    const key = String(phrase || "").trim().toLowerCase();
+    return EN_MEANINGS[key] || fallback;
+  }
+
+  function renderLessonChapter(chId, lang) {
     const mod = window.IELTS_VOCABULARY_MODULE;
+    const isEn = lang === "en";
 
     if (chId === "vc1") {
+      const steps = isEn ? EN_STEPS : mod.steps;
       return `
         <div class="lesson-section">
-          <h3>🎯 Bagian 1: Langkah-Langkah Belajar Vocabulary IELTS (6-Step Method)</h3>
+          <h3>${isEn ? "🎯 Part 1: How to Learn IELTS Vocabulary (6-Step Method)" : "🎯 Bagian 1: Langkah-Langkah Belajar Vocabulary IELTS (6-Step Method)"}</h3>
           <p class="lead">
-            Diadaptasi dari panduan <strong>IELTS Advantage</strong>. <em>Lexical Resource</em> menyumbang <strong>25%</strong> dari total skor IELTS Writing maupun Speaking. Examiner menilai keluasan kosakata sekaligus ketepatan penggunaannya dalam konteks nyata—bukan sekadar hafalan kata sulit.
+            ${isEn
+              ? "Adapted from <strong>IELTS Advantage</strong>. <em>Lexical Resource</em> accounts for <strong>25%</strong> of your total IELTS Writing and Speaking band score. Examiners reward both range and accurate natural usage in real contexts—not memorised lists of obscure words."
+              : "Diadaptasi dari panduan <strong>IELTS Advantage</strong>. <em>Lexical Resource</em> menyumbang <strong>25%</strong> dari total skor IELTS Writing maupun Speaking. Examiner menilai keluasan kosakata sekaligus ketepatan penggunaannya dalam konteks nyata—bukan sekadar hafalan kata sulit."
+            }
           </p>
           <div class="data-table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th style="width:70px; text-align:center;">Langkah</th>
-                  <th style="width:30%;">Tahapan</th>
-                  <th>Penjelasan &amp; Cara Penerapan</th>
+                  <th style="width:70px; text-align:center;">${isEn ? "Step" : "Langkah"}</th>
+                  <th style="width:30%;">${isEn ? "Stage" : "Tahapan"}</th>
+                  <th>${isEn ? "Explanation & Practical Application" : "Penjelasan & Cara Penerapan"}</th>
                 </tr>
               </thead>
               <tbody>
-                ${mod.steps.map((s) => `
+                ${steps.map((s) => `
                   <tr>
                     <td style="text-align:center;"><span class="rd-q-num">${s.no}</span></td>
                     <td><strong>${esc(s.stage)}</strong></td>
@@ -193,11 +321,17 @@ window.VocabularyRenderer = (function () {
           </div>
 
           <div class="callout crimson" style="margin-top:18px;">
-            <strong>⚠️ Peringatan Penting: Mengapa Menghafal 'Word List' Justru Dapat Menurunkan Skor</strong>
+            <strong>${isEn ? "⚠️ Important Warning: Why Memorising 'Word Lists' Can Lower Your Score" : "⚠️ Peringatan Penting: Mengapa Menghafal 'Word List' Justru Dapat Menurunkan Skor"}</strong>
             <ul style="margin:8px 0 0 18px; display:flex; flex-direction:column; gap:6px;">
-              <li>Otak manusia secara efektif hanya mampu menyerap sekitar <strong>15 kata bahasa asing baru per hari</strong>. Menghafal daftar panjang kata sulit di luar konteks sering membuat peserta salah pakai saat ujian.</li>
-              <li>Examiner IELTS langsung mengenali kata yang dipaksakan atau salah konteks dan menurunkan skor <em>Lexical Resource</em>.</li>
-              <li><strong>Solusi terbaik:</strong> pelajari kosakata dari konteks nyata (buku, artikel, podcast) melalui 6 langkah di atas, dan catat selalu <em>collocation</em> serta contoh kalimatnya.</li>
+              ${isEn ? `
+                <li>The human brain can effectively retain only about <strong>15 new foreign words per day</strong>. Cramming long, decontextualised word lists frequently leads to misuse during the exam.</li>
+                <li>IELTS examiners immediately spot forced or unnatural vocabulary and penalise your <em>Lexical Resource</em> band.</li>
+                <li><strong>Best solution:</strong> learn words from real contexts (books, articles, podcasts) using the 6 steps above, and always record <em>collocations</em> and example sentences.</li>
+              ` : `
+                <li>Otak manusia secara efektif hanya mampu menyerap sekitar <strong>15 kata bahasa asing baru per hari</strong>. Menghafal daftar panjang kata sulit di luar konteks sering membuat peserta salah pakai saat ujian.</li>
+                <li>Examiner IELTS langsung mengenali kata yang dipaksakan atau salah konteks dan menurunkan skor <em>Lexical Resource</em>.</li>
+                <li><strong>Solusi terbaik:</strong> pelajari kosakata dari konteks nyata (buku, artikel, podcast) melalui 6 langkah di atas, dan catat selalu <em>collocation</em> serta contoh kalimatnya.</li>
+              `}
             </ul>
           </div>
         </div>
@@ -207,13 +341,16 @@ window.VocabularyRenderer = (function () {
     if (chId === "vc2") {
       return `
         <div class="lesson-section">
-          <h3>💬 Bagian 2: Daftar 18 Idioms Populer untuk IELTS Speaking</h3>
+          <h3>${isEn ? "💬 Part 2: 18 Popular Idioms for IELTS Speaking" : "💬 Bagian 2: Daftar 18 Idioms Populer untuk IELTS Speaking"}</h3>
           <p class="lead">
-            Diadaptasi dari panduan <strong>IELTS Advantage</strong>. Idioms termasuk dalam kategori <em>idiomatic language</em> (bersama phrasal verbs, slang, dan colloquialisms). Analisis terhadap kandidat <strong>Band 9</strong> menunjukkan mereka rata-rata hanya memakai <strong>1–2 idiom</strong> sepanjang tes—bahkan sebagian tidak memakainya sama sekali. Gunakan idiom <strong>HANYA jika 100% alami, sesuai konteks, dan akurat</strong>.
+            ${isEn
+              ? "Adapted from <strong>IELTS Advantage</strong>. Idioms are part of <em>idiomatic language</em> (alongside phrasal verbs and natural colloquialisms). Analysis of <strong>Band 9</strong> candidates shows they use only <strong>1–2 idioms</strong> on average across the entire test—and some use none. Use an idiom <strong>ONLY when 100% natural, accurate, and context-appropriate</strong>."
+              : "Diadaptasi dari panduan <strong>IELTS Advantage</strong>. Idioms termasuk dalam kategori <em>idiomatic language</em> (bersama phrasal verbs, slang, dan colloquialisms). Analisis terhadap kandidat <strong>Band 9</strong> menunjukkan mereka rata-rata hanya memakai <strong>1–2 idiom</strong> sepanjang tes—bahkan sebagian tidak memakainya sama sekali. Gunakan idiom <strong>HANYA jika 100% alami, sesuai konteks, dan akurat</strong>."
+            }
           </p>
 
           <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
-            <input id="vc-search-input" type="search" placeholder="🔍 Cari idiom, arti, atau contoh kalimat..." style="flex:1; min-width:240px; padding:9px 13px; border:1px solid var(--border); border-radius:9px; font-family:inherit; font-size:0.9rem;" />
+            <input id="vc-search-input" type="search" placeholder="${isEn ? "🔍 Search idiom, meaning, or example sentence..." : "🔍 Cari idiom, arti, atau contoh kalimat..."}" style="flex:1; min-width:240px; padding:9px 13px; border:1px solid var(--border); border-radius:9px; font-family:inherit; font-size:0.9rem;" />
             <span id="vc-count-pill" class="band-pill band-mid">${mod.idioms.length} Idioms</span>
           </div>
 
@@ -223,19 +360,22 @@ window.VocabularyRenderer = (function () {
                 <tr>
                   <th style="width:52px; text-align:center;">No</th>
                   <th style="width:24%;">Idiom</th>
-                  <th style="width:28%;">Arti (Meaning)</th>
-                  <th>Contoh Penggunaan dalam Kalimat</th>
+                  <th style="width:28%;">${isEn ? "Meaning" : "Arti (Meaning)"}</th>
+                  <th>${isEn ? "Example Sentence" : "Contoh Penggunaan dalam Kalimat"}</th>
                 </tr>
               </thead>
               <tbody>
-                ${mod.idioms.map(([no, phrase, meaning, ex]) => `
-                  <tr data-vc-row="${esc(`${phrase} ${meaning} ${ex}`.toLowerCase())}">
+                ${mod.idioms.map(([no, phrase, meaning, ex]) => {
+                  const m = isEn ? getEnMeaning(phrase, meaning) : meaning;
+                  return `
+                  <tr data-vc-row="${esc(`${phrase} ${m} ${ex}`.toLowerCase())}">
                     <td style="text-align:center; font-weight:700; color:var(--muted);">${no}</td>
                     <td><strong>${esc(phrase)}</strong></td>
-                    <td>${esc(meaning)}</td>
+                    <td>${esc(m)}</td>
                     <td style="font-style:italic;">"${esc(ex)}"</td>
                   </tr>
-                `).join("")}
+                `;
+                }).join("")}
               </tbody>
             </table>
           </div>
@@ -246,13 +386,16 @@ window.VocabularyRenderer = (function () {
     if (chId === "vc3") {
       return `
         <div class="lesson-section">
-          <h3>⚡ Bagian 3: Daftar 25 Phrasal Verbs Populer untuk IELTS (Speaking &amp; Writing)</h3>
+          <h3>${isEn ? "⚡ Part 3: 25 Popular Phrasal Verbs for IELTS (Speaking & Writing)" : "⚡ Bagian 3: Daftar 25 Phrasal Verbs Populer untuk IELTS (Speaking & Writing)"}</h3>
           <p class="lead">
-            <em>Phrasal verbs</em> merupakan elemen penting dari <em>idiomatic language</em> yang sangat alami di IELTS Speaking (dan banyak pula yang cukup netral/semi-formal untuk IELTS Writing). Berikut 25 phrasal verbs yang paling sering berguna di berbagai topik IELTS:
+            ${isEn
+              ? "<em>Phrasal verbs</em> are a core part of natural <em>idiomatic language</em> in IELTS Speaking—and many are neutral or semi-formal enough to elevate IELTS Writing as well. Master these 25 high-utility phrasal verbs across common IELTS topics:"
+              : "<em>Phrasal verbs</em> merupakan elemen penting dari <em>idiomatic language</em> yang sangat alami di IELTS Speaking (dan banyak pula yang cukup netral/semi-formal untuk IELTS Writing). Berikut 25 phrasal verbs yang paling sering berguna di berbagai topik IELTS:"
+            }
           </p>
 
           <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
-            <input id="vc-search-input" type="search" placeholder="🔍 Cari phrasal verb, arti, atau contoh kalimat..." style="flex:1; min-width:240px; padding:9px 13px; border:1px solid var(--border); border-radius:9px; font-family:inherit; font-size:0.9rem;" />
+            <input id="vc-search-input" type="search" placeholder="${isEn ? "🔍 Search phrasal verb, meaning, or example sentence..." : "🔍 Cari phrasal verb, arti, atau contoh kalimat..."}" style="flex:1; min-width:240px; padding:9px 13px; border:1px solid var(--border); border-radius:9px; font-family:inherit; font-size:0.9rem;" />
             <span id="vc-count-pill" class="band-pill band-mid">${mod.phrasalVerbs.length} Phrasal Verbs</span>
           </div>
 
@@ -262,19 +405,22 @@ window.VocabularyRenderer = (function () {
                 <tr>
                   <th style="width:52px; text-align:center;">No</th>
                   <th style="width:20%;">Phrasal Verb</th>
-                  <th style="width:30%;">Arti (Meaning)</th>
-                  <th>Contoh Penggunaan dalam Kalimat</th>
+                  <th style="width:30%;">${isEn ? "Meaning" : "Arti (Meaning)"}</th>
+                  <th>${isEn ? "Example Sentence" : "Contoh Penggunaan dalam Kalimat"}</th>
                 </tr>
               </thead>
               <tbody>
-                ${mod.phrasalVerbs.map(([no, phrase, meaning, ex]) => `
-                  <tr data-vc-row="${esc(`${phrase} ${meaning} ${ex}`.toLowerCase())}">
+                ${mod.phrasalVerbs.map(([no, phrase, meaning, ex]) => {
+                  const m = isEn ? getEnMeaning(phrase, meaning) : meaning;
+                  return `
+                  <tr data-vc-row="${esc(`${phrase} ${m} ${ex}`.toLowerCase())}">
                     <td style="text-align:center; font-weight:700; color:var(--muted);">${no}</td>
                     <td><strong>${esc(phrase)}</strong></td>
-                    <td>${esc(meaning)}</td>
+                    <td>${esc(m)}</td>
                     <td style="font-style:italic;">"${esc(ex)}"</td>
                   </tr>
-                `).join("")}
+                `;
+                }).join("")}
               </tbody>
             </table>
           </div>
@@ -283,22 +429,26 @@ window.VocabularyRenderer = (function () {
     }
 
     if (chId === "vc4") {
-      const themes = ["Semua", ...Array.from(new Set(mod.collocations.map((c) => c[1])))];
+      const allLabel = isEn ? "All" : "Semua";
+      const themes = [allLabel, ...Array.from(new Set(mod.collocations.map((c) => c[1])))];
       return `
         <div class="lesson-section">
-          <h3>🧩 Bagian 4: Daftar 30 Collocations Populer untuk IELTS (Speaking &amp; Writing)</h3>
+          <h3>${isEn ? "🧩 Part 4: 30 Popular IELTS Collocations by Theme (Speaking & Writing)" : "🧩 Bagian 4: Daftar 30 Collocations Populer untuk IELTS (Speaking & Writing)"}</h3>
           <p class="lead">
-            <em>Collocation</em> adalah pasangan kata yang secara alami biasa dipakai bersama oleh penutur asli (misalnya <em>'heavy traffic'</em>, bukan <em>'strong traffic'</em>). Penguasaan collocation secara eksplisit disebut pada <strong>Band 7–9</strong> IELTS Writing dan Speaking Band Descriptors untuk kriteria <em>Lexical Resource</em>.
+            ${isEn
+              ? "A <em>collocation</em> is a natural pairing of words frequently used together by native speakers (e.g. <em>'heavy traffic'</em>, not <em>'strong traffic'</em>). Accurate collocation is explicitly required in the <strong>Band 7–9</strong> IELTS Writing and Speaking Band Descriptors for <em>Lexical Resource</em>."
+              : "<em>Collocation</em> adalah pasangan kata yang secara alami biasa dipakai bersama oleh penutur asli (misalnya <em>'heavy traffic'</em>, bukan <em>'strong traffic'</em>). Penguasaan collocation secara eksplisit disebut pada <strong>Band 7–9</strong> IELTS Writing dan Speaking Band Descriptors untuk kriteria <em>Lexical Resource</em>."
+            }
           </p>
 
           <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;" id="vc-theme-filters">
             ${themes.map((th, i) => `
-              <button type="button" class="step-tab ${i === 0 ? "active" : ""}" data-vc-theme="${esc(th)}">${esc(th)}</button>
+              <button type="button" class="step-tab ${i === 0 ? "active" : ""}" data-vc-theme="${esc(i === 0 ? "ALL" : th)}">${esc(th)}</button>
             `).join("")}
           </div>
 
           <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
-            <input id="vc-search-input" type="search" placeholder="🔍 Cari collocation, tema, arti, atau contoh kalimat..." style="flex:1; min-width:240px; padding:9px 13px; border:1px solid var(--border); border-radius:9px; font-family:inherit; font-size:0.9rem;" />
+            <input id="vc-search-input" type="search" placeholder="${isEn ? "🔍 Search collocation, theme, meaning, or example..." : "🔍 Cari collocation, tema, arti, atau contoh kalimat..."}" style="flex:1; min-width:240px; padding:9px 13px; border:1px solid var(--border); border-radius:9px; font-family:inherit; font-size:0.9rem;" />
             <span id="vc-count-pill" class="band-pill band-mid">${mod.collocations.length} Collocations</span>
           </div>
 
@@ -307,22 +457,25 @@ window.VocabularyRenderer = (function () {
               <thead>
                 <tr>
                   <th style="width:48px; text-align:center;">No</th>
-                  <th style="width:15%;">Tema</th>
+                  <th style="width:15%;">${isEn ? "Theme" : "Tema"}</th>
                   <th style="width:22%;">Collocation</th>
-                  <th style="width:22%;">Arti (Meaning)</th>
-                  <th>Contoh Penggunaan dalam Kalimat</th>
+                  <th style="width:22%;">${isEn ? "Meaning" : "Arti (Meaning)"}</th>
+                  <th>${isEn ? "Example Sentence" : "Contoh Penggunaan dalam Kalimat"}</th>
                 </tr>
               </thead>
               <tbody>
-                ${mod.collocations.map(([no, theme, phrase, meaning, ex]) => `
-                  <tr data-vc-row="${esc(`${theme} ${phrase} ${meaning} ${ex}`.toLowerCase())}" data-vc-theme-val="${esc(theme)}">
+                ${mod.collocations.map(([no, theme, phrase, meaning, ex]) => {
+                  const m = isEn ? getEnMeaning(phrase, meaning) : meaning;
+                  return `
+                  <tr data-vc-row="${esc(`${theme} ${phrase} ${m} ${ex}`.toLowerCase())}" data-vc-theme-val="${esc(theme)}">
                     <td style="text-align:center; font-weight:700; color:var(--muted);">${no}</td>
                     <td><span class="band-pill band-mid" style="font-family:inherit; font-size:0.74rem;">${esc(theme)}</span></td>
                     <td><strong>${esc(phrase)}</strong></td>
-                    <td>${esc(meaning)}</td>
+                    <td>${esc(m)}</td>
                     <td style="font-style:italic;">"${esc(ex)}"</td>
                   </tr>
-                `).join("")}
+                `;
+                }).join("")}
               </tbody>
             </table>
           </div>
@@ -339,7 +492,7 @@ window.VocabularyRenderer = (function () {
     const countEl = document.getElementById("vc-count-pill");
     if (!tableEl) return;
 
-    let activeTheme = "Semua";
+    let activeTheme = "ALL";
     const rows = Array.from(tableEl.querySelectorAll("tbody tr"));
     const labelSuffix = chId === "vc2" ? "Idioms" : chId === "vc3" ? "Phrasal Verbs" : "Collocations";
 
@@ -349,7 +502,7 @@ window.VocabularyRenderer = (function () {
       rows.forEach((tr) => {
         const text = tr.dataset.vcRow || "";
         const theme = tr.dataset.vcThemeVal || "";
-        const matchTheme = activeTheme === "Semua" || theme === activeTheme;
+        const matchTheme = activeTheme === "ALL" || theme === activeTheme;
         const matchQuery = !q || text.includes(q);
         const visible = matchTheme && matchQuery;
         tr.style.display = visible ? "" : "none";
@@ -363,13 +516,13 @@ window.VocabularyRenderer = (function () {
       btn.addEventListener("click", () => {
         document.querySelectorAll("[data-vc-theme]").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        activeTheme = btn.dataset.vcTheme || "Semua";
+        activeTheme = btn.dataset.vcTheme || "ALL";
         applyFilter();
       });
     });
   }
 
-  return { renderLessonChapter, bindInteractive };
+  return { renderLessonChapter, bindInteractive, getEnMeaning };
 })();
 
 // Interactive Chapter 5: Vocabulary Practice Lab (Random 10 per Type from 90-Item Bank + Timer + Detailed Feedback)
@@ -603,7 +756,9 @@ window.VocabularyPracticeStudio = (function () {
     `;
   }
 
-  function render({ container, apiFetch, onProgressUpdated, showToast }) {
+  function render({ container, apiFetch, lang, onProgressUpdated, showToast }) {
+    const isEn = lang === "en";
+    const enM = (phrase, fallback) => (isEn && window.VocabularyRenderer?.getEnMeaning ? window.VocabularyRenderer.getEnMeaning(phrase, fallback) : fallback);
     if (!currentSession) buildNewSession("full");
     const sess = currentSession;
     const totalQs = sess.matching.length + sess.fillBlank.length + sess.jumbled.length;
@@ -612,21 +767,25 @@ window.VocabularyPracticeStudio = (function () {
       <div class="card" style="margin-bottom:18px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <div>
-            <div class="prompt-badge" style="color:#0369a1;">BAGIAN 1 • MATCHING MEANINGS (10 SOAL ACAK DARI 30 BANK SOAL)</div>
-            <h3 style="font-size:1.08rem; color:var(--navy); font-weight:800;">Cocokkan Idiom / Phrasal Verb / Collocation dengan Artinya (A–J)</h3>
+            <div class="prompt-badge" style="color:#0369a1;">${isEn ? "PART 1 • MATCHING MEANINGS (10 RANDOM FROM 30-ITEM BANK)" : "BAGIAN 1 • MATCHING MEANINGS (10 SOAL ACAK DARI 30 BANK SOAL)"}</div>
+            <h3 style="font-size:1.08rem; color:var(--navy); font-weight:800;">${isEn ? "Match Each Idiom / Phrasal Verb / Collocation with Its Meaning (A–J)" : "Cocokkan Idiom / Phrasal Verb / Collocation dengan Artinya (A–J)"}</h3>
           </div>
-          <span class="band-pill band-mid">${sess.matching.length} Soal</span>
+          <span class="band-pill band-mid">${sess.matching.length} ${isEn ? "Questions" : "Soal"}</span>
         </div>
 
         <div class="vc-match-opt-box">
-          <div style="font-size:0.78rem; font-weight:800; color:var(--navy); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.04em;">Pilihan Arti (Options A–J)</div>
+          <div style="font-size:0.78rem; font-weight:800; color:var(--navy); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.04em;">${isEn ? "Meaning Options (A–J)" : "Pilihan Arti (Options A–J)"}</div>
           <div class="vc-match-opt-grid">
-            ${sess.matchingOptions.map((opt) => `
+            ${sess.matchingOptions.map((opt) => {
+              const src = sess.matching.find((x) => x.id === opt.id);
+              const txt = src ? enM(src.phrase, opt.meaning) : opt.meaning;
+              return `
               <div class="vc-match-opt-item">
                 <span class="vc-opt-letter">${opt.letter}</span>
-                <span>${esc(opt.meaning)}</span>
+                <span>${esc(txt)}</span>
               </div>
-            `).join("")}
+            `;
+            }).join("")}
           </div>
         </div>
 
@@ -652,14 +811,14 @@ window.VocabularyPracticeStudio = (function () {
       <div class="card" style="margin-bottom:18px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <div>
-            <div class="prompt-badge" style="color:#0d9488;">BAGIAN 2 • MELENGKAPI KALIMAT (10 SOAL ACAK DARI 30 BANK SOAL)</div>
-            <h3 style="font-size:1.08rem; color:var(--navy); font-weight:800;">Lengkapi Kalimat dengan Frasa yang Tepat Sesuai Petunjuk Artinya</h3>
+            <div class="prompt-badge" style="color:#0d9488;">${isEn ? "PART 2 • SENTENCE COMPLETION (10 RANDOM FROM 30-ITEM BANK)" : "BAGIAN 2 • MELENGKAPI KALIMAT (10 SOAL ACAK DARI 30 BANK SOAL)"}</div>
+            <h3 style="font-size:1.08rem; color:var(--navy); font-weight:800;">${isEn ? "Complete Each Sentence with the Right Expression Based on Its Meaning" : "Lengkapi Kalimat dengan Frasa yang Tepat Sesuai Petunjuk Artinya"}</h3>
           </div>
-          <span class="band-pill band-mid">${sess.fillBlank.length} Soal</span>
+          <span class="band-pill band-mid">${sess.fillBlank.length} ${isEn ? "Questions" : "Soal"}</span>
         </div>
 
         <div class="vc-word-bank">
-          <div style="font-size:0.76rem; font-weight:800; color:var(--navy); margin-bottom:6px; text-transform:uppercase;">Word Bank Sesi Ini:</div>
+          <div style="font-size:0.76rem; font-weight:800; color:var(--navy); margin-bottom:6px; text-transform:uppercase;">${isEn ? "Session Word Bank:" : "Word Bank Sesi Ini:"}</div>
           <div style="display:flex; flex-wrap:wrap; gap:6px;">
             ${sess.fillWordBank.map((w) => `<span class="vc-bank-pill">${esc(w)}</span>`).join("")}
           </div>
@@ -674,13 +833,13 @@ window.VocabularyPracticeStudio = (function () {
                   <div style="font-size:0.94rem; font-weight:600; color:var(--ink); line-height:1.5;">${esc(item.sentence).replace("_____", '<span class="vc-blank-slot">__________</span>')}</div>
                   <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:5px;">
                     <span class="band-pill band-mid" style="font-size:0.7rem; font-family:inherit;">${esc(item.category)}</span>
-                    <span class="muted-text" style="font-size:0.82rem;">💡 Arti yang dimaksud: <em>${esc(item.meaningHint)}</em></span>
+                    <span class="muted-text" style="font-size:0.82rem;">💡 ${isEn ? "Meaning hint:" : "Arti yang dimaksud:"} <em>${esc(enM(item.answer, item.meaningHint))}</em></span>
                   </div>
                 </div>
               </div>
               <div style="padding-left:34px;">
                 <select id="vc-fill-${item.id}" data-vc-fill="${item.id}" class="vc-fill-select">
-                  <option value="">-- Pilih Idiom / Phrasal Verb / Collocation --</option>
+                  <option value="">${isEn ? "-- Choose Idiom / Phrasal Verb / Collocation --" : "-- Pilih Idiom / Phrasal Verb / Collocation --"}</option>
                   ${sess.fillWordBank.map((w) => `<option value="${esc(w)}">${esc(w)}</option>`).join("")}
                 </select>
               </div>
@@ -694,10 +853,10 @@ window.VocabularyPracticeStudio = (function () {
       <div class="card" style="margin-bottom:18px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <div>
-            <div class="prompt-badge" style="color:#7c3aed;">BAGIAN 3 • JUMBLED SENTENCES (10 SOAL ACAK DARI 30 BANK SOAL)</div>
-            <h3 style="font-size:1.08rem; color:var(--navy); font-weight:800;">Susun Potongan Kata Menjadi Kalimat IELTS yang Benar</h3>
+            <div class="prompt-badge" style="color:#7c3aed;">${isEn ? "PART 3 • JUMBLED SENTENCES (10 RANDOM FROM 30-ITEM BANK)" : "BAGIAN 3 • JUMBLED SENTENCES (10 SOAL ACAK DARI 30 BANK SOAL)"}</div>
+            <h3 style="font-size:1.08rem; color:var(--navy); font-weight:800;">${isEn ? "Arrange the Shuffled Chunks into a Grammatically Correct IELTS Sentence" : "Susun Potongan Kata Menjadi Kalimat IELTS yang Benar"}</h3>
           </div>
-          <span class="band-pill band-mid">${sess.jumbled.length} Soal</span>
+          <span class="band-pill band-mid">${sess.jumbled.length} ${isEn ? "Questions" : "Soal"}</span>
         </div>
 
         <div style="display:flex; flex-direction:column; gap:12px;">
@@ -707,7 +866,7 @@ window.VocabularyPracticeStudio = (function () {
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                   <span class="rd-q-num">${idx + 1}</span>
                   <span class="band-pill band-mid" style="font-size:0.72rem; font-family:inherit;">${esc(item.category)}</span>
-                  <span class="muted-text" style="font-size:0.82rem;">🎯 Frasa target: <strong>${esc(item.targetPhrase)}</strong> — <em>${esc(item.meaning)}</em></span>
+                  <span class="muted-text" style="font-size:0.82rem;">🎯 ${isEn ? "Target phrase:" : "Frasa target:"} <strong>${esc(item.targetPhrase)}</strong> — <em>${esc(enM(item.targetPhrase, item.meaning))}</em></span>
                 </div>
                 <button type="button" class="btn btn-outline btn-sm" data-vc-reset-j="${item.id}">↺ Reset</button>
               </div>
@@ -724,28 +883,31 @@ window.VocabularyPracticeStudio = (function () {
       <div class="chapter-header-banner" style="background:linear-gradient(120deg, #0369a1 0%, #13294b 100%);">
         <div class="chapter-kicker">VOCABULARY SUPPLEMENT • CHAPTER 5 • 90-ITEM RANDOMIZED PRACTICE LAB</div>
         <h2>🎯 Vocabulary Practice Lab: Idioms, Phrasal Verbs &amp; Collocations</h2>
-        <p>Bank soal berisi <strong>90 soal</strong> (30 Matching, 30 Melengkapi Kalimat, 30 Jumbled Sentences). Setiap sesi latihan mengeluarkan <strong>10 soal acak per jenis soal</strong> lengkap dengan timer pengerjaan dan feedback otomatis.</p>
+        <p>${isEn
+          ? "This practice bank contains <strong>90 questions</strong> (30 Matching, 30 Sentence Completion, 30 Jumbled Sentences). Each session randomly draws <strong>10 questions per exercise type</strong> with a live countdown timer and instant detailed feedback."
+          : "Bank soal berisi <strong>90 soal</strong> (30 Matching, 30 Melengkapi Kalimat, 30 Jumbled Sentences). Setiap sesi latihan mengeluarkan <strong>10 soal acak per jenis soal</strong> lengkap dengan timer pengerjaan dan feedback otomatis."
+        }</p>
       </div>
 
       <div class="card" style="margin-bottom:16px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <div style="display:flex; gap:6px; flex-wrap:wrap;" id="vc-mode-tabs">
-            <button type="button" class="step-tab ${activeMode === "full" ? "active" : ""}" data-vc-mode="full">🔥 Paket Lengkap (30 Soal: 10+10+10)</button>
-            <button type="button" class="step-tab ${activeMode === "matching" ? "active" : ""}" data-vc-mode="matching">1️⃣ Matching (10/30)</button>
-            <button type="button" class="step-tab ${activeMode === "fillBlank" ? "active" : ""}" data-vc-mode="fillBlank">2️⃣ Lengkapi Kalimat (10/30)</button>
+            <button type="button" class="step-tab ${activeMode === "full" ? "active" : ""}" data-vc-mode="full">${isEn ? "🔥 Full Practice (30 Qs: 10+10+10)" : "🔥 Paket Lengkap (30 Soal: 10+10+10)"}</button>
+            <button type="button" class="step-tab ${activeMode === "matching" ? "active" : ""}" data-vc-mode="matching">${isEn ? "1️⃣ Matching (10/30)" : "1️⃣ Matching (10/30)"}</button>
+            <button type="button" class="step-tab ${activeMode === "fillBlank" ? "active" : ""}" data-vc-mode="fillBlank">${isEn ? "2️⃣ Sentence Completion (10/30)" : "2️⃣ Lengkapi Kalimat (10/30)"}</button>
             <button type="button" class="step-tab ${activeMode === "jumbled" ? "active" : ""}" data-vc-mode="jumbled">3️⃣ Jumbled Sentences (10/30)</button>
           </div>
-          <button type="button" id="vc-btn-reshuffle" class="btn btn-outline btn-sm">🔀 Acak Soal Baru</button>
+          <button type="button" id="vc-btn-reshuffle" class="btn btn-outline btn-sm">${isEn ? "🔀 New Random Set" : "🔀 Acak Soal Baru"}</button>
         </div>
       </div>
 
       <div class="vc-timer-bar">
         <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-          <span style="font-weight:800; font-size:0.9rem; color:#fff;">⏱️ Timer Pengerjaan (${totalQs} Soal)</span>
+          <span style="font-weight:800; font-size:0.9rem; color:#fff;">⏱️ ${isEn ? `Practice Timer (${totalQs} Questions)` : `Timer Pengerjaan (${totalQs} Soal)`}</span>
           <span id="vc-timer-display" class="vc-timer-pill">${formatMMSS(remainingSec)}</span>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" id="vc-btn-timer-toggle" class="btn btn-sm" style="background:#fff; color:#0f172a; font-weight:800;">▶ Mulai Timer</button>
+          <button type="button" id="vc-btn-timer-toggle" class="btn btn-sm" style="background:#fff; color:#0f172a; font-weight:800;">${isEn ? "▶ Start Timer" : "▶ Mulai Timer"}</button>
           <button type="button" id="vc-btn-timer-reset" class="btn btn-sm" style="background:rgba(255,255,255,0.16); color:#fff; border:1px solid rgba(255,255,255,0.3);">↺ Reset Timer</button>
         </div>
       </div>
@@ -756,9 +918,12 @@ window.VocabularyPracticeStudio = (function () {
 
       <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
         <div class="muted-text" style="font-size:0.86rem;">
-          Pastikan seluruh <strong>${totalQs} soal</strong> telah dijawab sebelum menekan tombol Submit untuk melihat skor &amp; pembahasan lengkap.
+          ${isEn
+            ? `Make sure you have answered all <strong>${totalQs} questions</strong> before clicking Submit to view your score and full feedback.`
+            : `Pastikan seluruh <strong>${totalQs} soal</strong> telah dijawab sebelum menekan tombol Submit untuk melihat skor &amp; pembahasan lengkap.`
+          }
         </div>
-        <button type="button" id="vc-btn-submit" class="btn btn-primary">✅ Submit &amp; Lihat Feedback</button>
+        <button type="button" id="vc-btn-submit" class="btn btn-primary">${isEn ? "✅ Submit & View Feedback" : "✅ Submit &amp; Lihat Feedback"}</button>
       </div>
 
       <div id="vc-feedback-host">${lastFeedback ? renderFeedbackHtml(lastFeedback) : ""}</div>
@@ -768,7 +933,7 @@ window.VocabularyPracticeStudio = (function () {
     container.querySelectorAll("[data-vc-mode]").forEach((btn) => {
       btn.addEventListener("click", () => {
         buildNewSession(btn.dataset.vcMode);
-        render({ container, apiFetch, onProgressUpdated, showToast });
+        render({ container, apiFetch, lang, onProgressUpdated, showToast });
       });
     });
 
@@ -777,8 +942,8 @@ window.VocabularyPracticeStudio = (function () {
     if (reshuffleBtn) {
       reshuffleBtn.addEventListener("click", () => {
         buildNewSession(activeMode);
-        render({ container, apiFetch, onProgressUpdated, showToast });
-        if (showToast) showToast("10 soal acak baru per jenis soal telah dibuat!");
+        render({ container, apiFetch, lang, onProgressUpdated, showToast });
+        if (showToast) showToast(isEn ? "A new random set of 10 questions per type has been generated!" : "10 soal acak baru per jenis soal telah dibuat!");
       });
     }
 
