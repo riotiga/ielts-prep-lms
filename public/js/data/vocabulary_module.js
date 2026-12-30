@@ -31,6 +31,13 @@ window.IELTS_VOCABULARY_MODULE = {
       title: "30 Popular IELTS Collocations by Theme",
       tagline: "30 pasangan kata alami (collocations) untuk 7 tema utama IELTS (Education, Work, Environment, Health, Technology, Society, General Academic).",
       estimatedMinutes: 20
+    },
+    {
+      id: "vc5",
+      number: 5,
+      title: "Vocabulary Practice Lab (90-Item Bank)",
+      tagline: "Latihan acak ber-timer: 10 soal Matching, 10 soal Melengkapi Kalimat, dan 10 soal Jumbled Sentences (dari bank 90 soal) lengkap dengan feedback otomatis.",
+      estimatedMinutes: 25
     }
   ],
   steps: [
@@ -363,4 +370,629 @@ window.VocabularyRenderer = (function () {
   }
 
   return { renderLessonChapter, bindInteractive };
+})();
+
+// Interactive Chapter 5: Vocabulary Practice Lab (Random 10 per Type from 90-Item Bank + Timer + Detailed Feedback)
+window.VocabularyPracticeStudio = (function () {
+  const esc = (s) =>
+    String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+
+  let timerInterval = null;
+  let timerRunning = false;
+  let remainingSec = 1500;
+  let totalLimitSec = 1500;
+  let elapsedSec = 0;
+  let activeMode = "full"; // "full" (10+10+10=30), "matching" (10), "fillBlank" (10), "jumbled" (10)
+  let currentSession = null;
+  let jumbledSelections = {}; // { qId: [chunkIdx, ...] }
+  let lastFeedback = null;
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function shuffleNonIdentity(chunks) {
+    const indexed = chunks.map((text, idx) => ({ idx, text }));
+    let res = shuffle(indexed);
+    if (res.every((x, i) => x.idx === i) && res.length > 1) {
+      [res[0], res[1]] = [res[1], res[0]];
+    }
+    return res;
+  }
+
+  function stopTimer() {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+    timerRunning = false;
+  }
+
+  function formatMMSS(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+  }
+
+  function buildNewSession(mode) {
+    const bank = window.IELTS_VOCABULARY_BANK || { matching: [], fillBlank: [], jumbled: [] };
+    activeMode = mode;
+    totalLimitSec = mode === "full" ? 25 * 60 : 10 * 60;
+    remainingSec = totalLimitSec;
+    elapsedSec = 0;
+    stopTimer();
+    lastFeedback = null;
+    jumbledSelections = {};
+
+    const pickMatching = (mode === "full" || mode === "matching") ? shuffle(bank.matching).slice(0, 10) : [];
+    const letters = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"];
+    const shuffledMeanings = shuffle(pickMatching).map((item, idx) => ({
+      letter: letters[idx],
+      id: item.id,
+      meaning: item.meaning
+    }));
+    const correctLetterById = {};
+    shuffledMeanings.forEach((opt) => {
+      correctLetterById[opt.id] = opt.letter;
+    });
+
+    const pickFill = (mode === "full" || mode === "fillBlank") ? shuffle(bank.fillBlank).slice(0, 10) : [];
+    const fillWordBank = shuffle(pickFill.map((x) => x.answer));
+
+    const pickJumbled = (mode === "full" || mode === "jumbled")
+      ? shuffle(bank.jumbled).slice(0, 10).map((item) => ({
+          ...item,
+          shuffledChunks: shuffleNonIdentity(item.chunks)
+        }))
+      : [];
+    pickJumbled.forEach((it) => {
+      jumbledSelections[it.id] = [];
+    });
+
+    currentSession = {
+      mode,
+      matching: pickMatching,
+      matchingOptions: shuffledMeanings,
+      correctLetterById,
+      fillBlank: pickFill,
+      fillWordBank,
+      jumbled: pickJumbled
+    };
+  }
+
+  function updateTimerDisplay() {
+    const disp = document.getElementById("vc-timer-display");
+    const btn = document.getElementById("vc-btn-timer-toggle");
+    if (disp) {
+      disp.textContent = formatMMSS(remainingSec);
+      disp.classList.toggle("danger", remainingSec <= 60);
+    }
+    if (btn) {
+      btn.textContent = timerRunning ? "⏸ Jeda" : (elapsedSec > 0 ? "▶ Lanjutkan" : "▶ Mulai Timer");
+    }
+  }
+
+  function startTimerIfNotRunning() {
+    if (timerRunning || remainingSec <= 0) return;
+    timerRunning = true;
+    updateTimerDisplay();
+    timerInterval = setInterval(() => {
+      if (remainingSec > 0) {
+        remainingSec -= 1;
+        elapsedSec += 1;
+        updateTimerDisplay();
+      } else {
+        stopTimer();
+        updateTimerDisplay();
+        const disp = document.getElementById("vc-timer-display");
+        if (disp) disp.textContent = "00:00 (Waktu Habis)";
+      }
+    }, 1000);
+  }
+
+  function renderJumbledCardBody(item) {
+    const chosen = jumbledSelections[item.id] || [];
+    const chosenSet = new Set(chosen);
+    const placedHtml = chosen.length
+      ? chosen.map((cIdx, pos) => {
+          const chunk = item.shuffledChunks[cIdx];
+          return `<button type="button" class="vc-placed-chip" data-vc-remove="${item.id}:${pos}" title="Klik untuk membatalkan">${esc(chunk.text)}</button>`;
+        }).join("")
+      : `<span class="vc-answer-placeholder">Klik potongan kata di bawah secara berurutan untuk menyusun kalimat...</span>`;
+
+    const poolHtml = item.shuffledChunks.map((chunk, cIdx) => {
+      const used = chosenSet.has(cIdx);
+      return `<button type="button" class="vc-chip ${used ? "used" : ""}" data-vc-pick="${item.id}:${cIdx}" ${used ? "disabled" : ""}>${esc(chunk.text)}</button>`;
+    }).join("");
+
+    return `
+      <div class="vc-answer-zone">${placedHtml}</div>
+      <div class="vc-chip-pool">${poolHtml}</div>
+    `;
+  }
+
+  function renderFeedbackHtml(fb) {
+    const bandColor = fb.overall_band >= 7 ? "band-high" : fb.overall_band >= 5.5 ? "band-mid" : "band-low";
+    const typeSummaryHtml = (fb.type_breakdown || []).map((tb) => `
+      <div class="kpi-card" style="padding:12px 14px;">
+        <div class="kpi-label">${esc(tb.label)}</div>
+        <div class="kpi-value" style="font-size:1.35rem;">${tb.correct}/${tb.total}</div>
+        <div class="kpi-sub">${tb.percent}% benar</div>
+      </div>
+    `).join("");
+
+    const catSummaryHtml = (fb.category_breakdown || []).map((cb) => `
+      <span class="band-pill ${cb.percent >= 75 ? "band-high" : cb.percent >= 50 ? "band-mid" : "band-low"}" style="font-family:inherit;">
+        ${esc(cb.category)}: ${cb.correct}/${cb.total} (${cb.percent}%)
+      </span>
+    `).join("");
+
+    return `
+      <div class="card feedback-panel" style="margin-top:20px; border-left:5px solid #0369a1;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+          <div>
+            <div style="font-size:0.75rem; font-weight:800; color:#0369a1; letter-spacing:0.06em; text-transform:uppercase;">HASIL &amp; FEEDBACK LATIHAN VOCABULARY</div>
+            <h3 style="font-size:1.25rem; color:var(--navy); font-weight:800;">${esc(fb.mode_label)}</h3>
+            <p class="muted-text" style="font-size:0.86rem; margin-top:2px;">${esc(fb.summary_comment)}</p>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <span class="band-pill ${bandColor}" style="font-size:1.02rem; padding:6px 14px;">Skor: ${fb.correct_count}/${fb.total_questions} (${fb.percent}%)</span>
+            <span class="band-pill band-mid" style="font-size:0.95rem; padding:6px 12px;">Est. Lexical Band ${fb.overall_band.toFixed(1)}</span>
+            <span class="band-pill" style="background:var(--surface); border:1px solid var(--border); color:var(--navy);">⏱️ ${formatMMSS(fb.duration_seconds)}</span>
+          </div>
+        </div>
+
+        <div class="kpi-grid" style="grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); margin-bottom:12px;">
+          ${typeSummaryHtml}
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:16px;">
+          <strong style="font-size:0.82rem; color:var(--navy);">Akurasi per Kategori:</strong>
+          ${catSummaryHtml}
+        </div>
+
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:46px; text-align:center;">No</th>
+                <th style="width:120px;">Tipe &amp; Kategori</th>
+                <th>Soal / Prompt</th>
+                <th>Jawaban Anda</th>
+                <th>Kunci &amp; Arti</th>
+                <th style="width:82px; text-align:center;">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${(fb.items || []).map((it, idx) => `
+                <tr>
+                  <td style="text-align:center; font-weight:700;">${idx + 1}</td>
+                  <td>
+                    <div style="font-weight:700; font-size:0.8rem; color:var(--navy);">${esc(it.typeLabel)}</div>
+                    <span class="band-pill band-mid" style="font-size:0.7rem; font-family:inherit;">${esc(it.category)}</span>
+                  </td>
+                  <td style="font-size:0.86rem;">${esc(it.prompt)}</td>
+                  <td style="font-size:0.86rem; font-weight:600; color:${it.isCorrect ? "#047857" : "#b91c1c"};">${esc(it.userAnswer || "(kosong)")}</td>
+                  <td style="font-size:0.84rem;">
+                    <div><strong>${esc(it.correctAnswer)}</strong></div>
+                    ${it.explanation ? `<div class="muted-text" style="font-size:0.78rem; margin-top:2px;">💡 ${esc(it.explanation)}</div>` : ""}
+                  </td>
+                  <td style="text-align:center; font-weight:800; color:${it.isCorrect ? "#047857" : "#b91c1c"};">
+                    ${it.isCorrect ? "✅ Benar" : "❌ Salah"}
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; margin-top:16px;">
+          <button type="button" id="vc-btn-retry-after-fb" class="btn btn-primary">🔀 Latihan Set Acak Baru</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function render({ container, apiFetch, onProgressUpdated, showToast }) {
+    if (!currentSession) buildNewSession("full");
+    const sess = currentSession;
+    const totalQs = sess.matching.length + sess.fillBlank.length + sess.jumbled.length;
+
+    const matchingHtml = sess.matching.length ? `
+      <div class="card" style="margin-bottom:18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div>
+            <div class="prompt-badge" style="color:#0369a1;">BAGIAN 1 • MATCHING MEANINGS (10 SOAL ACAK DARI 30 BANK SOAL)</div>
+            <h3 style="font-size:1.08rem; color:var(--navy); font-weight:800;">Cocokkan Idiom / Phrasal Verb / Collocation dengan Artinya (A–J)</h3>
+          </div>
+          <span class="band-pill band-mid">${sess.matching.length} Soal</span>
+        </div>
+
+        <div class="vc-match-opt-box">
+          <div style="font-size:0.78rem; font-weight:800; color:var(--navy); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.04em;">Pilihan Arti (Options A–J)</div>
+          <div class="vc-match-opt-grid">
+            ${sess.matchingOptions.map((opt) => `
+              <div class="vc-match-opt-item">
+                <span class="vc-opt-letter">${opt.letter}</span>
+                <span>${esc(opt.meaning)}</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
+          ${sess.matching.map((item, idx) => `
+            <div class="ls-map-q-row">
+              <label for="vc-match-${item.id}" class="ls-map-q-label">
+                <span class="rd-q-num">${idx + 1}</span>
+                <span><strong>${esc(item.phrase)}</strong></span>
+                <span class="band-pill band-mid" style="font-size:0.7rem; font-family:inherit;">${esc(item.category)}</span>
+              </label>
+              <select id="vc-match-${item.id}" data-vc-match="${item.id}" class="ls-map-q-select">
+                <option value="">-- A–J --</option>
+                ${sess.matchingOptions.map((o) => `<option value="${o.letter}">${o.letter}</option>`).join("")}
+              </select>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    ` : "";
+
+    const fillHtml = sess.fillBlank.length ? `
+      <div class="card" style="margin-bottom:18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div>
+            <div class="prompt-badge" style="color:#0d9488;">BAGIAN 2 • MELENGKAPI KALIMAT (10 SOAL ACAK DARI 30 BANK SOAL)</div>
+            <h3 style="font-size:1.08rem; color:var(--navy); font-weight:800;">Lengkapi Kalimat dengan Frasa yang Tepat Sesuai Petunjuk Artinya</h3>
+          </div>
+          <span class="band-pill band-mid">${sess.fillBlank.length} Soal</span>
+        </div>
+
+        <div class="vc-word-bank">
+          <div style="font-size:0.76rem; font-weight:800; color:var(--navy); margin-bottom:6px; text-transform:uppercase;">Word Bank Sesi Ini:</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            ${sess.fillWordBank.map((w) => `<span class="vc-bank-pill">${esc(w)}</span>`).join("")}
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:10px; margin-top:14px;">
+          ${sess.fillBlank.map((item, idx) => `
+            <div class="vc-q-card">
+              <div style="display:flex; align-items:flex-start; gap:10px; margin-bottom:8px;">
+                <span class="rd-q-num">${idx + 1}</span>
+                <div style="flex:1;">
+                  <div style="font-size:0.94rem; font-weight:600; color:var(--ink); line-height:1.5;">${esc(item.sentence).replace("_____", '<span class="vc-blank-slot">__________</span>')}</div>
+                  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:5px;">
+                    <span class="band-pill band-mid" style="font-size:0.7rem; font-family:inherit;">${esc(item.category)}</span>
+                    <span class="muted-text" style="font-size:0.82rem;">💡 Arti yang dimaksud: <em>${esc(item.meaningHint)}</em></span>
+                  </div>
+                </div>
+              </div>
+              <div style="padding-left:34px;">
+                <select id="vc-fill-${item.id}" data-vc-fill="${item.id}" class="vc-fill-select">
+                  <option value="">-- Pilih Idiom / Phrasal Verb / Collocation --</option>
+                  ${sess.fillWordBank.map((w) => `<option value="${esc(w)}">${esc(w)}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    ` : "";
+
+    const jumbledHtml = sess.jumbled.length ? `
+      <div class="card" style="margin-bottom:18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div>
+            <div class="prompt-badge" style="color:#7c3aed;">BAGIAN 3 • JUMBLED SENTENCES (10 SOAL ACAK DARI 30 BANK SOAL)</div>
+            <h3 style="font-size:1.08rem; color:var(--navy); font-weight:800;">Susun Potongan Kata Menjadi Kalimat IELTS yang Benar</h3>
+          </div>
+          <span class="band-pill band-mid">${sess.jumbled.length} Soal</span>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          ${sess.jumbled.map((item, idx) => `
+            <div class="vc-q-card" data-vc-jumbled-card="${item.id}">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <span class="rd-q-num">${idx + 1}</span>
+                  <span class="band-pill band-mid" style="font-size:0.72rem; font-family:inherit;">${esc(item.category)}</span>
+                  <span class="muted-text" style="font-size:0.82rem;">🎯 Frasa target: <strong>${esc(item.targetPhrase)}</strong> — <em>${esc(item.meaning)}</em></span>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" data-vc-reset-j="${item.id}">↺ Reset</button>
+              </div>
+              <div id="vc-j-body-${item.id}">
+                ${renderJumbledCardBody(item)}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    ` : "";
+
+    container.innerHTML = `
+      <div class="chapter-header-banner" style="background:linear-gradient(120deg, #0369a1 0%, #13294b 100%);">
+        <div class="chapter-kicker">VOCABULARY SUPPLEMENT • CHAPTER 5 • 90-ITEM RANDOMIZED PRACTICE LAB</div>
+        <h2>🎯 Vocabulary Practice Lab: Idioms, Phrasal Verbs &amp; Collocations</h2>
+        <p>Bank soal berisi <strong>90 soal</strong> (30 Matching, 30 Melengkapi Kalimat, 30 Jumbled Sentences). Setiap sesi latihan mengeluarkan <strong>10 soal acak per jenis soal</strong> lengkap dengan timer pengerjaan dan feedback otomatis.</p>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap;" id="vc-mode-tabs">
+            <button type="button" class="step-tab ${activeMode === "full" ? "active" : ""}" data-vc-mode="full">🔥 Paket Lengkap (30 Soal: 10+10+10)</button>
+            <button type="button" class="step-tab ${activeMode === "matching" ? "active" : ""}" data-vc-mode="matching">1️⃣ Matching (10/30)</button>
+            <button type="button" class="step-tab ${activeMode === "fillBlank" ? "active" : ""}" data-vc-mode="fillBlank">2️⃣ Lengkapi Kalimat (10/30)</button>
+            <button type="button" class="step-tab ${activeMode === "jumbled" ? "active" : ""}" data-vc-mode="jumbled">3️⃣ Jumbled Sentences (10/30)</button>
+          </div>
+          <button type="button" id="vc-btn-reshuffle" class="btn btn-outline btn-sm">🔀 Acak Soal Baru</button>
+        </div>
+      </div>
+
+      <div class="vc-timer-bar">
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <span style="font-weight:800; font-size:0.9rem; color:#fff;">⏱️ Timer Pengerjaan (${totalQs} Soal)</span>
+          <span id="vc-timer-display" class="vc-timer-pill">${formatMMSS(remainingSec)}</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="vc-btn-timer-toggle" class="btn btn-sm" style="background:#fff; color:#0f172a; font-weight:800;">▶ Mulai Timer</button>
+          <button type="button" id="vc-btn-timer-reset" class="btn btn-sm" style="background:rgba(255,255,255,0.16); color:#fff; border:1px solid rgba(255,255,255,0.3);">↺ Reset Timer</button>
+        </div>
+      </div>
+
+      ${matchingHtml}
+      ${fillHtml}
+      ${jumbledHtml}
+
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div class="muted-text" style="font-size:0.86rem;">
+          Pastikan seluruh <strong>${totalQs} soal</strong> telah dijawab sebelum menekan tombol Submit untuk melihat skor &amp; pembahasan lengkap.
+        </div>
+        <button type="button" id="vc-btn-submit" class="btn btn-primary">✅ Submit &amp; Lihat Feedback</button>
+      </div>
+
+      <div id="vc-feedback-host">${lastFeedback ? renderFeedbackHtml(lastFeedback) : ""}</div>
+    `;
+
+    // Bind mode switching
+    container.querySelectorAll("[data-vc-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        buildNewSession(btn.dataset.vcMode);
+        render({ container, apiFetch, onProgressUpdated, showToast });
+      });
+    });
+
+    // Bind reshuffle
+    const reshuffleBtn = document.getElementById("vc-btn-reshuffle");
+    if (reshuffleBtn) {
+      reshuffleBtn.addEventListener("click", () => {
+        buildNewSession(activeMode);
+        render({ container, apiFetch, onProgressUpdated, showToast });
+        if (showToast) showToast("10 soal acak baru per jenis soal telah dibuat!");
+      });
+    }
+
+    // Bind timer controls
+    const toggleBtn = document.getElementById("vc-btn-timer-toggle");
+    if (toggleBtn) {
+      toggleBtn.addEventListener("click", () => {
+        if (timerRunning) {
+          stopTimer();
+          updateTimerDisplay();
+        } else {
+          startTimerIfNotRunning();
+        }
+      });
+    }
+    const resetTimerBtn = document.getElementById("vc-btn-timer-reset");
+    if (resetTimerBtn) {
+      resetTimerBtn.addEventListener("click", () => {
+        stopTimer();
+        remainingSec = totalLimitSec;
+        elapsedSec = 0;
+        updateTimerDisplay();
+      });
+    }
+
+    // Auto-start timer on any select interaction
+    container.querySelectorAll("[data-vc-match], [data-vc-fill]").forEach((el) => {
+      el.addEventListener("change", () => startTimerIfNotRunning());
+    });
+
+    // Bind Jumbled Sentence interactive chunk builder
+    const bindJumbledBody = (item) => {
+      const host = document.getElementById(`vc-j-body-${item.id}`);
+      if (!host) return;
+      host.querySelectorAll("[data-vc-pick]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          startTimerIfNotRunning();
+          const [, idxStr] = btn.dataset.vcPick.split(":");
+          jumbledSelections[item.id].push(Number(idxStr));
+          host.innerHTML = renderJumbledCardBody(item);
+          bindJumbledBody(item);
+        });
+      });
+      host.querySelectorAll("[data-vc-remove]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const [, posStr] = btn.dataset.vcRemove.split(":");
+          jumbledSelections[item.id].splice(Number(posStr), 1);
+          host.innerHTML = renderJumbledCardBody(item);
+          bindJumbledBody(item);
+        });
+      });
+    };
+
+    sess.jumbled.forEach((item) => {
+      bindJumbledBody(item);
+      const resetBtn = container.querySelector(`[data-vc-reset-j="${item.id}"]`);
+      if (resetBtn) {
+        resetBtn.addEventListener("click", () => {
+          jumbledSelections[item.id] = [];
+          const host = document.getElementById(`vc-j-body-${item.id}`);
+          if (host) {
+            host.innerHTML = renderJumbledCardBody(item);
+            bindJumbledBody(item);
+          }
+        });
+      }
+    });
+
+    // Bind Submit
+    const submitBtn = document.getElementById("vc-btn-submit");
+    if (submitBtn) {
+      submitBtn.addEventListener("click", async () => {
+        stopTimer();
+        updateTimerDisplay();
+
+        const items = [];
+        const typeStats = {};
+        const catStats = {};
+
+        const record = (typeKey, typeLabel, category, prompt, userAnswer, correctAnswer, isCorrect, explanation) => {
+          items.push({ typeKey, typeLabel, category, prompt, userAnswer, correctAnswer, isCorrect, explanation });
+          if (!typeStats[typeKey]) typeStats[typeKey] = { label: typeLabel, correct: 0, total: 0 };
+          typeStats[typeKey].total += 1;
+          if (isCorrect) typeStats[typeKey].correct += 1;
+          if (!catStats[category]) catStats[category] = { category, correct: 0, total: 0 };
+          catStats[category].total += 1;
+          if (isCorrect) catStats[category].correct += 1;
+        };
+
+        // Grade Matching
+        sess.matching.forEach((item) => {
+          const sel = document.getElementById(`vc-match-${item.id}`);
+          const userLetter = sel ? sel.value : "";
+          const correctLetter = sess.correctLetterById[item.id];
+          const chosenOpt = sess.matchingOptions.find((o) => o.letter === userLetter);
+          const isCorrect = userLetter === correctLetter;
+          record(
+            "matching",
+            "Matching",
+            item.category,
+            item.phrase,
+            userLetter ? `${userLetter} (${chosenOpt ? chosenOpt.meaning : ""})` : "",
+            `${correctLetter} — ${item.meaning}`,
+            isCorrect,
+            `Contoh: "${item.example}"`
+          );
+        });
+
+        // Grade Fill-in-the-Blank
+        sess.fillBlank.forEach((item) => {
+          const sel = document.getElementById(`vc-fill-${item.id}`);
+          const userVal = sel ? sel.value.trim() : "";
+          const isCorrect = userVal.toLowerCase() === item.answer.toLowerCase();
+          record(
+            "fillBlank",
+            "Lengkapi Kalimat",
+            item.category,
+            item.sentence,
+            userVal,
+            item.answer,
+            isCorrect,
+            `${item.meaningHint} — "${item.fullSentence}"`
+          );
+        });
+
+        // Grade Jumbled Sentences
+        const normSent = (s) => String(s || "").trim().replace(/\s+/g, " ").toLowerCase();
+        sess.jumbled.forEach((item) => {
+          const chosen = jumbledSelections[item.id] || [];
+          const built = chosen.map((cIdx) => item.shuffledChunks[cIdx].text).join(" ");
+          const isCorrect = normSent(built) === normSent(item.correctSentence);
+          record(
+            "jumbled",
+            "Jumbled Sentences",
+            item.category,
+            `Susun kalimat (${item.targetPhrase})`,
+            built,
+            item.correctSentence,
+            isCorrect,
+            item.meaning
+          );
+        });
+
+        const total = items.length;
+        const correctCount = items.filter((x) => x.isCorrect).length;
+        const percent = total ? Math.round((correctCount / total) * 100) : 0;
+        const overallBand = percent >= 93 ? 9.0 : percent >= 85 ? 8.5 : percent >= 78 ? 8.0 : percent >= 70 ? 7.5 : percent >= 62 ? 7.0 : percent >= 53 ? 6.5 : percent >= 45 ? 6.0 : percent >= 35 ? 5.5 : percent >= 25 ? 5.0 : 4.0;
+
+        const modeLabels = {
+          full: "Paket Lengkap Vocabulary (10 Matching + 10 Lengkapi Kalimat + 10 Jumbled)",
+          matching: "Latihan Matching Meanings (10 Soal Acak)",
+          fillBlank: "Latihan Melengkapi Kalimat (10 Soal Acak)",
+          jumbled: "Latihan Jumbled Sentences (10 Soal Acak)"
+        };
+
+        const summaryComment = percent >= 85
+          ? "Luar biasa! Penguasaan Idioms, Phrasal Verbs, dan Collocations Anda sudah sangat akurat dan siap mendukung Lexical Resource Band 7.5–9.0."
+          : percent >= 65
+            ? "Bagus! Sebagian besar frasa sudah dikuasai. Pelajari kembali item yang masih salah pada tabel di bawah agar penggunaan dalam konteks Speaking & Writing semakin presisi."
+            : "Terus berlatih! Ulas kembali tabel Idioms, Phrasal Verbs, dan Collocations di Bab 2–4 lalu coba set soal acak baru dengan 6-Step Method.";
+
+        const feedback = {
+          mode: activeMode,
+          mode_label: modeLabels[activeMode] || "Latihan Vocabulary",
+          correct_count: correctCount,
+          total_questions: total,
+          percent,
+          overall_band: overallBand,
+          duration_seconds: elapsedSec,
+          summary_comment: summaryComment,
+          type_breakdown: Object.values(typeStats).map((s) => ({
+            ...s,
+            percent: s.total ? Math.round((s.correct / s.total) * 100) : 0
+          })),
+          category_breakdown: Object.values(catStats).map((s) => ({
+            ...s,
+            percent: s.total ? Math.round((s.correct / s.total) * 100) : 0
+          })),
+          items
+        };
+
+        lastFeedback = feedback;
+
+        try {
+          const res = await apiFetch("/api/vocabulary/submit", {
+            method: "POST",
+            body: JSON.stringify({
+              mode: activeMode,
+              feedback,
+              duration_seconds: elapsedSec
+            })
+          });
+          if (onProgressUpdated && res.progress) onProgressUpdated(res.progress);
+        } catch (err) {
+          console.error(err);
+        }
+
+        const fbHost = document.getElementById("vc-feedback-host");
+        if (fbHost) {
+          fbHost.innerHTML = renderFeedbackHtml(feedback);
+          fbHost.scrollIntoView({ behavior: "smooth", block: "start" });
+          const retryBtn = document.getElementById("vc-btn-retry-after-fb");
+          if (retryBtn) {
+            retryBtn.addEventListener("click", () => {
+              buildNewSession(activeMode);
+              render({ container, apiFetch, onProgressUpdated, showToast });
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            });
+          }
+        }
+        if (showToast) showToast(`Selesai! Skor Vocabulary: ${correctCount}/${total} (${percent}%) — Est. Band ${overallBand.toFixed(1)}`);
+      });
+    }
+  }
+
+  return { render, stopTimer, renderFeedbackHtml };
 })();
